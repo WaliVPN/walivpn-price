@@ -766,6 +766,33 @@
      While the panel animates, the rest of the page is not snapshotted (it is identical before and after,
      and the root crossfade is off anyway), so every frame goes to the panel. Nothing is paused: the banner keeps moving. */
   :root.tab-vt{ view-transition-name: none; }
+  /* scheduled price-increase countdown */
+  .hike{ --hc:#10c8e8; --hc2:#4a63f0; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 16px; padding:11px 16px 14px; border-radius:16px;
+    background: var(--surface); border:1px solid color-mix(in srgb, var(--hc) 30%, transparent); }
+  .hike[hidden]{ display:none; }
+  .hike.is-urgent{ --hc:#ff8a3d; --hc2:#ff4d6d; }
+  .hike-body{ min-width:0; }
+  .hike-tag{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:var(--hc); }
+  .hike-tag i{ width:6px; height:6px; border-radius:50%; background:var(--hc); box-shadow:0 0 0 3px color-mix(in srgb, var(--hc) 22%, transparent); }
+  .hike-title{ margin-top:3px; font-size:14px; font-weight:800; line-height:1.5; }
+  .hike-title small{ display:block; font-size:11.5px; font-weight:500; color:var(--text-dim); }
+  .hike-timer{ display:flex; align-items:center; gap:5px; direction:ltr; flex:none; }
+  .hike-cell{ display:flex; align-items:baseline; gap:3px; padding:5px 9px; border-radius:10px; background: color-mix(in srgb, var(--hc) 10%, transparent); }
+  .hike-digit{ font-size:17px; font-weight:800; line-height:1.2; font-variant-numeric:tabular-nums; min-width:1.2ch; text-align:center;
+    background: linear-gradient(135deg, var(--hc2), var(--hc)); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+  .hike-digit.tick{ animation: hike-tick .3s ease-out; }
+  @keyframes hike-tick{ 0%{ opacity:.25; } 100%{ opacity:1; } }
+  .hike-cell > span{ font-size:10.5px; font-weight:600; color:var(--text-dim); }
+  .hike-sep{ display:none; }
+  .hike-bar{ position:absolute; left:0; right:0; bottom:0; height:3px; background: color-mix(in srgb, var(--hc) 14%, transparent); }
+  .hike-bar i{ display:block; height:100%; width:calc(var(--p, 0) * 100%); background: linear-gradient(90deg, var(--hc2), var(--hc)); transition: width 1s linear; }
+  @media (prefers-reduced-motion: reduce){ .hike-digit.tick{ animation:none; } }
+  @media (max-width:560px){
+    .hike{ flex-direction:column; align-items:stretch; gap:9px; padding:11px 12px 14px; }
+    .hike-timer{ justify-content:space-between; gap:4px; }
+    .hike-cell{ flex:1; justify-content:center; padding:5px 4px; }
+  }
+
   .promo{ contain: layout paint; }
 
   /* while a view transition plays, the browser lays an overlay over the page that swallows every tap;
@@ -1958,6 +1985,12 @@
   .news-sheet[data-type="offer"]{ --c: var(--purple); --c-soft: var(--purple-soft); }
   .news-sheet[data-type="update"]{ --c: var(--green); --c-soft: var(--green-soft); }
   .news-sheet[data-type="info"]{ --c: var(--blue); --c-soft: var(--blue-soft); }
+  .news-sheet[data-hue="orange"]{ --c:#f0641f; --c-soft: color-mix(in srgb, #f0641f 14%, transparent); }
+  .news-sheet[data-hue="rose"]{ --c:#e0245e; --c-soft: color-mix(in srgb, #e0245e 14%, transparent); }
+  .news-sheet[data-hue="green"]{ --c:#0fb48c; --c-soft: color-mix(in srgb, #0fb48c 14%, transparent); }
+  .news-sheet[data-hue="blue"]{ --c:#4a63f0; --c-soft: color-mix(in srgb, #4a63f0 14%, transparent); }
+  .news-sheet[data-hue="violet"]{ --c:#8b5cf6; --c-soft: color-mix(in srgb, #8b5cf6 14%, transparent); }
+  .news-sheet[data-hue="teal"]{ --c:#0aa9cf; --c-soft: color-mix(in srgb, #0aa9cf 14%, transparent); }
   .news-modal.open .news-sheet{ transform:none; }
   .news-x{ position:absolute; top:14px; left:14px; width:32px; height:32px; border:0; border-radius:50%; background: var(--line-soft); color: var(--text-dim); cursor:pointer; display:grid; place-items:center; }
   .news-x svg{ width:13px; height:13px; }
@@ -2086,6 +2119,21 @@
 
   <main class="plans-section">
 
+    <!-- scheduled price-increase countdown (shown until the switch time, then hides itself) -->
+    <div class="hike" id="hike" hidden role="region" aria-label="اطلاعیه افزایش قیمت">
+      <div class="hike-body">
+        <span class="hike-tag"><i aria-hidden="true"></i>شنبه ۱۴ آذر</span>
+        <div class="hike-title">افزایش قیمت سرویس‌ها<small>تا شنبه ۱۴ آذر با قیمت فعلی خرید و تمدید کنید</small></div>
+      </div>
+      <div class="hike-timer" role="timer" aria-label="زمان باقی‌مانده تا افزایش قیمت">
+        <div class="hike-cell"><b class="hike-digit" data-unit="d">۰</b><span>روز</span></div><span class="hike-sep" aria-hidden="true">:</span>
+        <div class="hike-cell"><b class="hike-digit" data-unit="h">۰۰</b><span>ساعت</span></div><span class="hike-sep" aria-hidden="true">:</span>
+        <div class="hike-cell"><b class="hike-digit" data-unit="m">۰۰</b><span>دقیقه</span></div><span class="hike-sep" aria-hidden="true">:</span>
+        <div class="hike-cell"><b class="hike-digit" data-unit="s">۰۰</b><span>ثانیه</span></div>
+      </div>
+      <div class="hike-bar" aria-hidden="true"><i id="hikeFill"></i></div>
+    </div>
+
     <!-- limited-time promo (hidden until the script confirms it is inside the date window) -->
     <div class="promo" id="promo" hidden role="region" aria-label="تخفیف ویژه">
       <div class="promo-confetti" aria-hidden="true"><i style="--x:44%;--d:5.7s;--t:5.9s;--c:0;--r:37"></i><i style="--x:71%;--d:0.6s;--t:6.5s;--c:1;--r:19"></i><i style="--x:14%;--d:2.6s;--t:4.7s;--c:0;--r:282"></i><i style="--x:57%;--d:0.4s;--t:6.5s;--c:1;--r:322"></i><i style="--x:83%;--d:3.5s;--t:4.7s;--c:3;--r:25"></i><i style="--x:31%;--d:0.3s;--t:7.5s;--c:2;--r:214"></i><i style="--x:21%;--d:3.2s;--t:6.5s;--c:1;--r:52"></i><i style="--x:77%;--d:3.4s;--t:5.2s;--c:0;--r:280"></i><i style="--x:94%;--d:0.4s;--t:4.7s;--c:1;--r:254"></i><i style="--x:90%;--d:3.2s;--t:7.2s;--c:3;--r:299"></i><i style="--x:61%;--d:2.2s;--t:5.4s;--c:1;--r:357"></i><i style="--x:34%;--d:0.5s;--t:5.6s;--c:3;--r:175"></i><i style="--x:96%;--d:2.7s;--t:6.6s;--c:0;--r:60"></i><i style="--x:68%;--d:2.5s;--t:7.1s;--c:1;--r:250"></i><i style="--x:56%;--d:0.2s;--t:6.8s;--c:2;--r:174"></i><i style="--x:91%;--d:2.1s;--t:6.2s;--c:3;--r:35"></i></div>
@@ -2193,32 +2241,32 @@
         <ul class="plan-list">
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۵۰ گیگ</span><span class="badge">محبوب</span></span>
-            <span class="plan-price"><span class="price-num" data-value="270000">۲۷۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="270000" data-new="290000">۲۷۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۱۰۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="520000">۵۲۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="520000" data-new="560000">۵۲۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۱۵۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="790000">۷۹۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="790000" data-new="840000">۷۹۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۲۰۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1050000">۱,۰۵۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1050000" data-new="1120000">۱,۰۵۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۲۵۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1300000">۱,۳۰۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1300000" data-new="1400000">۱,۳۰۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۳۰۰ گیگ</span><span class="badge">به‌صرفه‌ترین</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1550000">۱,۵۵۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1550000" data-new="1680000">۱,۵۵۰,۰۰۰</span><small>تومان</small></span>
           </li>
         </ul>
         <button class="tier-test-cta" id="testBtnBlue" type="button">
@@ -2247,42 +2295,42 @@
         <ul class="plan-list">
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۵۰ گیگ</span><span class="badge">جدید</span></span>
-            <span class="plan-price"><span class="price-num" data-value="385000">۳۸۵,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="385000" data-new="420000">۳۸۵,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۱۰۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="600000">۶۰۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="600000" data-new="650000">۶۰۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۱۵۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="880000">۸۸۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="880000" data-new="950000">۸۸۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۲۰۰ گیگ</span><span class="badge">اقتصادی</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1120000">۱,۱۲۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1120000" data-new="1210000">۱,۱۲۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۲۵۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1360000">۱,۳۶۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1360000" data-new="1470000">۱,۳۶۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۳۰۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1600000">۱,۶۰۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1600000" data-new="1730000">۱,۶۰۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۳۵۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1850000">۱,۸۵۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1850000" data-new="1990000">۱,۸۵۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۴۰۰ گیگ</span><span class="badge">به‌صرفه‌ترین</span></span>
-            <span class="plan-price"><span class="price-num" data-value="2090000">۲,۰۹۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="2090000" data-new="2250000">۲,۰۹۰,۰۰۰</span><small>تومان</small></span>
           </li>
         </ul>
         <button class="tier-test-cta" id="testBtnGreen" type="button">
@@ -2311,47 +2359,47 @@
         <ul class="plan-list">
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۱۰۰ گیگ</span><span class="badge">جدید</span></span>
-            <span class="plan-price"><span class="price-num" data-value="720000">۷۲۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="720000" data-new="780000">۷۲۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۱۵۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="950000">۹۵۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="950000" data-new="1040000">۹۵۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۲۰۰ گیگ</span><span class="badge">پرفروش</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1200000">۱,۲۰۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1200000" data-new="1300000">۱,۲۰۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۲۵۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1440000">۱,۴۴۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1440000" data-new="1560000">۱,۴۴۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۳۰۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1680000">۱,۶۸۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1680000" data-new="1820000">۱,۶۸۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۳۵۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="1920000">۱,۹۲۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="1920000" data-new="2080000">۱,۹۲۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۴۰۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="2160000">۲,۱۶۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="2160000" data-new="2340000">۲,۱۶۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۴۵۰ گیگ</span></span>
-            <span class="plan-price"><span class="price-num" data-value="2400000">۲,۴۰۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="2400000" data-new="2600000">۲,۴۰۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="plan-row">
             <span class="plan-left"><span class="plan-gb">۵۰۰ گیگ</span><span class="badge">به‌صرفه‌ترین</span></span>
-            <span class="plan-price"><span class="price-num" data-value="2640000">۲,۶۴۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="2640000" data-new="2860000">۲,۶۴۰,۰۰۰</span><small>تومان</small></span>
           </li>
         </ul>
         <button class="tier-test-cta" id="testBtnOrange" type="button">
@@ -2388,21 +2436,21 @@
               <span class="unlimited-name">تک‌کاربره</span>
               <span class="badge badge--unlimited">ویژه</span>
             </span>
-            <span class="plan-price"><span class="price-num" data-value="340000">۳۴۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="340000" data-new="370000">۳۴۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="unlimited-row">
             <span class="unlimited-left">
               <span class="unlimited-name">دو کاربره</span>
             </span>
-            <span class="plan-price"><span class="price-num" data-value="430000">۴۳۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="430000" data-new="460000">۴۳۰,۰۰۰</span><small>تومان</small></span>
           </li>
           <li class="row-sep" aria-hidden="true"></li>
           <li class="unlimited-row">
             <span class="unlimited-left">
               <span class="unlimited-name">سه کاربره</span>
             </span>
-            <span class="plan-price"><span class="price-num" data-value="520000">۵۲۰,۰۰۰</span><small>تومان</small></span>
+            <span class="plan-price"><span class="price-num" data-value="520000" data-new="550000">۵۲۰,۰۰۰</span><small>تومان</small></span>
           </li>
         </ul>
 
@@ -2709,6 +2757,13 @@
   function discounted(price){
     return Math.round(price * (100 - PROMO.percent) / 100 / 1000) * 1000;
   }
+  // ---------- scheduled price increase: ONE place to edit ----------
+  // From `at` (Tehran time) every price switches to its data-new value by itself; the countdown bar disappears.
+  var HIKE = { at: '2026-12-05T00:00:00+03:30' };   // شنبه ۱۴ آذر ۱۴۰۵، ساعت ۰۰:۰۰
+  HIKE.ms = Date.parse(HIKE.at);
+  HIKE.startMs = Date.parse('2026-11-29T16:00:00+03:30');   // شروع نوار پیشرفت (زمان اعلام)
+  function hikeOn(){ return Date.now() >= HIKE.ms; }
+
   function toFaDigits(str){ return String(str).replace(/[0-9]/g, function(d){ return faDigits[+d]; }); }
   // shows the original price struck through (+ a small "-20%" pill) above the live price, or removes it
   function setOldPrice(numEl, fullPrice){
@@ -2734,7 +2789,7 @@
     var nums = panel.querySelectorAll('.price-num');
     var onSale = promoActive();
     nums.forEach(function(el, i){
-      var base = parseInt(el.dataset.value, 10);
+      var base = parseInt((hikeOn() && el.dataset.new) ? el.dataset.new : el.dataset.value, 10);
       if(!base && base !== 0) return;
       var isUnlimited = !!el.closest('.unlimited-row');
       var full = (renewalMode && !isUnlimited) ? Math.max(0, base - RENEWAL_DISCOUNT) : base;
@@ -3183,6 +3238,38 @@
     document.addEventListener('visibilitychange', function(){ if(!document.hidden && promoTimer) promoTick(); });
   }
 
+
+  // ---------- price-increase countdown + automatic switch ----------
+  (function(){
+    var bar = document.getElementById('hike');
+    var cells = {};
+    if(bar) Array.prototype.forEach.call(bar.querySelectorAll('.hike-digit'), function(el){ cells[el.dataset.unit] = el; });
+    var timer = null, shown = false;
+    function pad(n){ return toFaDigits(n < 10 ? '0' + n : String(n)); }
+    function refreshPrices(){
+      var open = document.querySelector('.tier--active');
+      if(open) countUpPrices(open, true);
+    }
+    function finish(){
+      if(timer){ clearInterval(timer); timer = null; }
+      if(bar) bar.hidden = true;
+      refreshPrices();
+    }
+    function tick(){
+      var left = HIKE.ms - Date.now();
+      if(left <= 0){ finish(); return; }
+      var t = Math.floor(left / 1000);
+      var vals = { d: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 };
+      for(var k in vals){ if(cells[k]){ var v = k === 'd' ? toFaDigits(vals[k]) : pad(vals[k]); if(cells[k].textContent !== v){ cells[k].textContent = v; cells[k].classList.remove('tick'); void cells[k].offsetWidth; cells[k].classList.add('tick'); } } }
+      if(bar){ var tot = HIKE.ms - HIKE.startMs; bar.style.setProperty('--p', Math.max(0, Math.min(1, 1 - left / tot)).toFixed(4)); bar.classList.toggle('is-urgent', left < 86400000); }
+      if(bar && !shown){ bar.hidden = false; shown = true; }
+    }
+    if(hikeOn()) return;
+    tick();
+    timer = setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden && timer) tick(); });
+  })();
+
   var renewalCheckbox = document.getElementById('renewalCheckbox');
   if(renewalCheckbox){
     renewalCheckbox.addEventListener('change', function(){
@@ -3446,6 +3533,14 @@
   // Manual list, newest first. type: 'important' | 'offer' | 'update' | 'info'.
   //   { type, hue, isNew, tag, icon, title, summary, points:[{icon,title,text}], note, photo, url }
   var NEWS_POSTS = [
+    { hideAfter:'2026-12-05T00:00:00+03:30', type:'important', hue:'teal', isNew:true, tag:'اطلاعیه مهم', icon:'alert',
+      title:'افزایش قیمت سرویس‌ها از شنبه ۱۴ آذرماه',
+      summary:'با توجه به افزایش نرخ ارز و بالا رفتن هزینه‌های تأمین و نگهداری سرویس‌ها، از روز شنبه ۱۴ آذرماه مجبور به اعمال افزایش قیمت در سرویس‌های WaliVPN هستیم.',
+      points:[{icon:'coin',title:'افزایش جزئی',text:'این افزایش قیمت جزئی و محدود است و تلاش کردیم کمترین فشار به کاربران وارد شود.'},
+              {icon:'bolt',title:'تا شنبه ۱۴ آذر',text:'تا آن روز با قیمت‌های فعلی خرید و تمدید کنید.'},
+              {icon:'server',title:'حفظ کیفیت',text:'این تغییر برای حفظ کیفیت، پایداری و استاندارد سرویس‌ها ناگزیر بود.'}],
+      note:'از همراهی، اعتماد و درک شما ممنونیم 💙',
+      url:'https://t.me/WaliVPNShop' },
     { type:'info', hue:'blue', isNew:true, tag:'طرح ویژه', icon:'bolt',
       title:'سرور آلمان ۱ هر شب از ساعت ۲ تا ۷ صبح رایگان است',
       summary:'بعد از ۶ روز تست، مطمئن شدیم سرور آلمان ۱ عملکرد خوبی داشته. از این به بعد هر شب از ساعت ۲ تا ۷ صبح می‌توانید به‌صورت رایگان از آن استفاده کنید؛ هر مقدار مصرف کنید، هیچ حجمی از اکانت شما کم نمی‌شود.',
@@ -3487,6 +3582,8 @@
       url: 'https://t.me/WaliVPNShop/1076'
     }
   ];
+  // posts with `hideAfter` disappear by themselves after that moment
+  NEWS_POSTS = NEWS_POSTS.filter(function(p){ return !p.hideAfter || Date.now() < Date.parse(p.hideAfter); });
   var MAX = 6;
   var TYPES = { important:['اطلاعیه مهم','alert'], offer:['تخفیف ویژه','percent'], update:['به‌روزرسانی','bolt'], info:['خبر','info'] };
   var sec=document.getElementById('newsSection'), track=document.getElementById('newsList'), dots=document.getElementById('newsDots');
@@ -3553,7 +3650,7 @@
   modal.appendChild(sheet); document.body.appendChild(modal);
   var lastFocus=null;
   function openSheet(p){
-    lastFocus=document.activeElement; sheet.textContent=''; sheet.dataset.type=p.type;
+    lastFocus=document.activeElement; sheet.textContent=''; sheet.dataset.type=p.type; if(p.hue) sheet.dataset.hue=p.hue; else delete sheet.dataset.hue;
     var x=mk('button','news-x'); x.type='button'; x.setAttribute('aria-label','بستن'); x.appendChild(svg('close')); x.addEventListener('click',closeSheet); sheet.appendChild(x);
     sheet.appendChild(tagEl(p)); sheet.appendChild(mk('h4',null,p.title));
     var body=p.summary||p.text;
