@@ -112,6 +112,14 @@
   :root.theme-snap *, :root.theme-snap *::before, :root.theme-snap *::after{ transition: none !important; }
   :root.theme-snap .theme-toggle svg{ transition: opacity .25s ease, transform .35s ease !important; }
 
+
+  /* ---------- Theme switch: circular reveal (View Transitions) ----------
+     The new theme grows out of the toggle as a real circle of the live page. The heavy restyle runs while the old
+     snapshot is still on screen, so no hitch is visible. Keyframes are injected with literal px at click time (Safari-safe). */
+  :root.theme-vt::view-transition-old(root){ animation: none; mix-blend-mode: normal; z-index: 1; }
+  :root.theme-vt::view-transition-new(root){ animation: theme-reveal 700ms cubic-bezier(.6,0,.2,1) both; mix-blend-mode: normal; z-index: 2; }
+  :root.theme-vt .tier, :root.theme-vt .sticky-contact, :root.theme-vt .theme-toggle{ view-transition-name: none !important; }
+
     .theme-veil{ position:fixed; inset:0; z-index:39; pointer-events:none; opacity:0; will-change:opacity; }
 
   *{ box-sizing: border-box; margin:0; padding:0; -webkit-tap-highlight-color: transparent; }
@@ -1421,6 +1429,47 @@
   .faq-help a:hover{ text-decoration: underline; text-underline-offset: 3px; }
 
   /* ---------- Partnership notice ---------- */
+  /* compare plans */
+  .cmp-open{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 auto 14px; padding:9px 16px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--text-dim); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:color .2s, border-color .2s; }
+  .cmp-open svg{ width:15px; height:15px; }
+  .cmp-open:hover{ color:var(--text); border-color:var(--blue); }
+  .cmp-overlay{ position:fixed; inset:0; z-index:90; display:flex; align-items:flex-end; justify-content:center; background:rgba(8,10,16,.5); opacity:0; visibility:hidden; transition:opacity .25s ease, visibility 0s .25s; }
+  .cmp-overlay.open{ opacity:1; visibility:visible; transition:opacity .25s ease; }
+  .cmp-sheet{ width:100%; max-width:560px; max-height:86vh; display:flex; flex-direction:column; padding:18px 14px calc(16px + env(safe-area-inset-bottom,0px)); border-radius:24px 24px 0 0; background:var(--surface); border:1px solid var(--line); transform:translateY(24px); transition:transform .35s cubic-bezier(.22,1,.36,1); }
+  .cmp-overlay.open .cmp-sheet{ transform:none; }
+  .cmp-head{ display:flex; align-items:center; justify-content:space-between; }
+  .cmp-head h3{ margin:0; font-size:17px; font-weight:800; }
+  .cmp-close{ width:34px; height:34px; border-radius:50%; border:0; background:var(--surface-2); color:var(--text-dim); display:grid; place-items:center; cursor:pointer; }
+  .cmp-close svg{ width:16px; height:16px; }
+  .cmp-hint{ margin:8px 0 12px; font-size:12px; line-height:1.9; color:var(--text-dim); }
+  .cmp-scroll{ overflow:auto; -webkit-overflow-scrolling:touch; border-radius:14px; }
+  .cmp-table{ width:100%; border-collapse:separate; border-spacing:0 4px; text-align:center; }
+  .cmp-table th{ position:sticky; top:0; z-index:1; padding:8px 4px; font-size:12.5px; font-weight:800; color:var(--text-dim); background:var(--surface); }
+  .cmp-table td{ padding:0; }
+  .cmp-table td.cmp-gb{ font-size:14px; font-weight:800; white-space:nowrap; padding:0 4px; }
+  .cmp-cell{ display:block; width:100%; padding:7px 2px; border:0; border-radius:11px; background:var(--surface-2); color:var(--text); font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .cmp-cell b{ display:block; font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .cmp-cell small{ display:block; margin-top:1px; font-size:10.5px; color:var(--text-dim); }
+  .cmp-cell.best{ background:var(--green-soft); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--green) 45%, transparent); }
+  .cmp-cell.best small{ color:var(--green); font-weight:700; }
+  .cmp-none{ color:var(--text-faint); font-size:13px; }
+  /* daily allowance under a plan */
+  .plan-sub{ flex-basis:100%; font-size:11.5px; font-weight:500; color:var(--text-dim); line-height:1.5; }
+  /* support status */
+  .support-status{ display:inline-flex; align-items:center; gap:7px; margin:8px 0 0 !important; padding:4px 11px; border-radius:999px; font-size:12px !important; font-weight:700; color:var(--st, var(--text-dim)) !important; background:color-mix(in srgb, var(--st, #888) 13%, transparent); }
+  .support-status[hidden]{ display:none; }
+  .support-status i{ width:7px; height:7px; border-radius:50%; background:var(--st, #888); }
+  .support-status[data-on="1"]{ --st:var(--green); }
+  .support-status[data-on="1"] i{ animation: sup-pulse 2s ease-in-out infinite; }
+  .support-status[data-on="0"]{ --st:var(--orange); }
+  .cta-box .support-status{ color:#fff !important; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.28); line-height:1.7; }
+  .cta-box .support-status[data-on="1"] i{ background:#4ff0c0; box-shadow:0 0 0 3px rgba(79,240,192,.25); }
+  .cta-box .support-status[data-on="0"] i{ background:#ffc46b; box-shadow:0 0 0 3px rgba(255,196,107,.25); }
+  @keyframes sup-pulse{ 50%{ opacity:.35; } }
+  .sticky-contact::after{ content:''; position:absolute; top:1px; right:1px; width:11px; height:11px; border-radius:50%; background:var(--green); border:2px solid var(--bg); opacity:0; transition:opacity .3s; }
+  .sticky-contact[data-online="1"]::after{ opacity:1; }
+  @media (prefers-reduced-motion: reduce){ .support-status i{ animation:none !important; } .cmp-sheet,.cmp-overlay{ transition:none; } }
+
   .partner{
     --tone: var(--green); --tone-soft: var(--green-soft);
     position:relative; isolation:isolate; overflow:hidden;
@@ -2043,6 +2092,17 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v3a2 2 0 0 0 2 2h1v-6H5a1 1 0 0 0-1 1Z"/><path d="M20 13v3a2 2 0 0 1-2 2h-1v-6h1a1 1 0 0 1 1 1Z"/><path d="M15 18.5a3 3 0 0 1-3 1.5h-1"/></svg>
 </a>
 
+<div class="cmp-overlay" id="cmpOverlay" aria-hidden="true">
+  <div class="cmp-sheet" role="dialog" aria-modal="true" aria-labelledby="cmpTitle">
+    <div class="cmp-head">
+      <h3 id="cmpTitle">مقایسه‌ی پلن‌ها</h3>
+      <button class="cmp-close" id="cmpClose" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="cmp-hint">قیمت هر گیگ زیر هر قیمت نوشته شده. ارزان‌ترین گزینه‌ی هر ستون سبز شده. روی هر خانه بزنی همون پلن انتخاب می‌شه.</p>
+    <div class="cmp-scroll"><table class="cmp-table" id="cmpTable"></table></div>
+  </div>
+</div>
+
 <div class="confirm-overlay" id="confirmOverlay">
   <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <span class="confirm-icon">
@@ -2218,6 +2278,11 @@
         <span class="switch-track"><span class="switch-thumb"></span></span>
       </label>
     </div>
+
+    <button class="cmp-open" id="cmpOpen" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+      مقایسه‌ی همه‌ی پلن‌ها
+    </button>
 
     <div class="plans-panel">
 
@@ -2662,6 +2727,7 @@
       <div class="cta-text">
         <h2>برای خرید یا مشاوره پیام بده</h2>
         <p>دریافت تست رایگان، راهنمایی برای انتخاب پلن یا خرید سرویس — همه از طریق تلگرام</p>
+        <p class="support-status" id="supportStatus" hidden><i aria-hidden="true"></i><span></span></p>
       </div>
       <a class="cta-btn" href="https://t.me/WaliAdmin" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.6 20c-.2 1-.9 1.3-1.8.8l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.4-8.5c.4-.4-.1-.6-.6-.2L6.5 13 1.6 11.5c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3Z"/></svg>
@@ -3129,6 +3195,28 @@
     var active = document.querySelector('.tab.active');
     if(active) moveIndicator(active);
   }
+  // circular reveal from the toggle: the incoming theme is a live snapshot clipped by a growing circle
+  function revealSwap(next, cx, cy, done){
+    var root = document.documentElement, W = window.innerWidth, H = window.innerHeight;
+    var r = Math.ceil(Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)));
+    var st = document.createElement('style'); st.id = 'themeVTStyle';
+    st.textContent = '@keyframes theme-reveal{from{clip-path:circle(0px at ' + cx + 'px ' + cy + 'px)}to{clip-path:circle(' + r + 'px at ' + cx + 'px ' + cy + 'px)}}';
+    document.head.appendChild(st);
+    root.classList.remove('tab-vt');
+    root.classList.add('theme-vt');
+    var finished = false;
+    function end(){
+      if(finished) return; finished = true;
+      root.classList.remove('theme-vt');
+      if(st.parentNode) st.parentNode.removeChild(st);
+      done();
+    }
+    var vt;
+    try{ vt = document.startViewTransition(function(){ flipTheme(next); }); }
+    catch(err){ flipTheme(next); end(); return; }
+    if(vt && vt.finished){ vt.finished.then(end, end); } else { end(); }
+    setTimeout(end, 1800);                       // safety net: never leave the page locked
+  }
   function veilSwap(next, done){
     var veil = document.createElement('div');
     veil.className = 'theme-veil';
@@ -3154,7 +3242,11 @@
       var release = function(){ themeBusy = false; };
       // a panel switch still playing keeps a view-transition overlay above the page; settle it so the wipe is visible
       if(activeVT && activeVT.skipTransition){ try{ activeVT.skipTransition(); }catch(err){} }
-      if(document.body.animate){ veilSwap(next, release); }
+      var rect = themeToggleBtn.getBoundingClientRect();
+      var cx = Math.round(rect.left + rect.width / 2), cy = Math.round(rect.top + rect.height / 2);
+      if(document.startViewTransition){
+        revealSwap(next, cx, cy, release);
+      } else if(document.body.animate){ veilSwap(next, release); }
       else { flipTheme(next); release(); }
     });
   }
@@ -3268,6 +3360,107 @@
     tick();
     timer = setInterval(tick, 1000);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden && timer) tick(); });
+  })();
+
+
+  // ---------- daily allowance under each plan ----------
+  (function(){
+    var DAYS = { 'tier-blue':30, 'tier-green':60, 'tier-orange':90 };
+    function en(str){ return String(str).replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }); }
+    Object.keys(DAYS).forEach(function(id){
+      var tier = document.getElementById(id); if(!tier) return;
+      tier.querySelectorAll('.plan-row').forEach(function(row){
+        var left = row.querySelector('.plan-left'), g = row.querySelector('.plan-gb');
+        if(!left || !g || left.querySelector('.plan-sub')) return;
+        var gb = parseFloat(en(g.textContent)); if(!gb) return;
+        var d = gb / DAYS[id], txt = d >= 10 ? String(Math.round(d)) : d.toFixed(1).replace(/\.0$/, '');
+        var sub = document.createElement('span'); sub.className = 'plan-sub';
+        sub.textContent = 'روزی حدود ' + toFaDigits(txt.replace('.', '٫')) + ' گیگ';
+        left.appendChild(sub);
+      });
+    });
+  })();
+
+  // ---------- compare all plans ----------
+  (function(){
+    var open = document.getElementById('cmpOpen'), ov = document.getElementById('cmpOverlay'), tbl = document.getElementById('cmpTable'), x = document.getElementById('cmpClose');
+    if(!open || !ov || !tbl) return;
+    var TIERS = [ { id:'tier-blue', tab:'blue', name:'یک‌ماهه' }, { id:'tier-green', tab:'green', name:'دوماهه' }, { id:'tier-orange', tab:'orange', name:'سه‌ماهه' } ];
+    function en(str){ return String(str).replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }); }
+    function money(n){ return toFaDigits(Math.round(n).toLocaleString('en-US')); }
+    function collect(){
+      var map = {}, gbs = [];
+      TIERS.forEach(function(t, ti){
+        var tier = document.getElementById(t.id); if(!tier) return;
+        tier.querySelectorAll('.plan-row').forEach(function(row){
+          var g = row.querySelector('.plan-gb'), pr = row.querySelector('.price-num'); if(!g || !pr) return;
+          var gb = parseInt(en(g.textContent), 10);
+          var price = parseInt((hikeOn() && pr.dataset.new) ? pr.dataset.new : pr.dataset.value, 10);
+          if(!gb || !price) return;
+          if(!map[gb]){ map[gb] = {}; gbs.push(gb); }
+          map[gb][ti] = { price:price, per:price / gb, row:row };
+        });
+      });
+      gbs.sort(function(a, b){ return a - b; });
+      return { map:map, gbs:gbs };
+    }
+    function build(){
+      var d = collect(), best = {};
+      TIERS.forEach(function(t, ti){ var m = Infinity; d.gbs.forEach(function(gb){ var c = d.map[gb][ti]; if(c && c.per < m) m = c.per; }); best[ti] = m; });
+      tbl.textContent = '';
+      var thead = document.createElement('thead'), hr = document.createElement('tr');
+      ['حجم'].concat(TIERS.map(function(t){ return t.name; })).forEach(function(h){ var th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
+      thead.appendChild(hr); tbl.appendChild(thead);
+      var tb = document.createElement('tbody');
+      d.gbs.forEach(function(gb){
+        var tr = document.createElement('tr'), td = document.createElement('td'); td.className = 'cmp-gb'; td.textContent = toFaDigits(gb) + ' گیگ'; tr.appendChild(td);
+        TIERS.forEach(function(t, ti){
+          var c = d.map[gb][ti], cell = document.createElement('td');
+          if(!c){ cell.className = 'cmp-none'; cell.textContent = '—'; }
+          else{
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'cmp-cell' + (c.per === best[ti] ? ' best' : '');
+            var pb = document.createElement('b'); pb.textContent = money(c.price);
+            var sm = document.createElement('small'); sm.textContent = 'هر گیگ ' + money(c.per);
+            b.appendChild(pb); b.appendChild(sm);
+            b.addEventListener('click', function(){ pick(t, c.row); });
+            cell.appendChild(b);
+          }
+          tr.appendChild(cell);
+        });
+        tb.appendChild(tr);
+      });
+      tbl.appendChild(tb);
+    }
+    function show(){ build(); ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false'); }
+    function hide(){ ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true'); }
+    function pick(t, row){
+      hide();
+      var tab = document.querySelector('.tab[data-target="' + t.tab + '"]');
+      if(tab && !tab.classList.contains('active')) tab.click();
+      setTimeout(function(){ row.scrollIntoView({ block:'center', behavior:'smooth' }); setTimeout(function(){ row.click(); }, 350); }, tab && !tab.classList.contains('active') ? 0 : 0);
+    }
+    open.addEventListener('click', show); x.addEventListener('click', hide);
+    ov.addEventListener('click', function(e){ if(e.target === ov) hide(); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && ov.classList.contains('open')) hide(); });
+  })();
+
+  // ---------- support hours status (Tehran time) ----------
+  (function(){
+    var SUPPORT = { from: 9, to: 24 };     // ساعت پاسخ‌گویی (به وقت تهران): از ۹ صبح تا ۱۲ شب — اینجا عوض کن
+    var box = document.getElementById('supportStatus'), sticky = document.querySelector('.sticky-contact');
+    function tehranHour(){
+      try{ return parseInt(new Intl.DateTimeFormat('en-GB', { hour:'2-digit', hour12:false, timeZone:'Asia/Tehran' }).format(new Date()), 10) % 24; }
+      catch(e){ return new Date().getHours(); }
+    }
+    function update(){
+      var h = tehranHour(), on = h >= SUPPORT.from && h < SUPPORT.to;
+      if(box){
+        box.hidden = false; box.dataset.on = on ? '1' : '0';
+        box.querySelector('span').textContent = on ? 'الان آنلاین هستیم — معمولاً سریع جواب می‌دیم' : 'خارج از ساعت پاسخ‌گویی — پیامت رو بذار، از ساعت ' + toFaDigits(SUPPORT.from) + ' صبح جواب می‌دیم';
+      }
+      if(sticky) sticky.dataset.online = on ? '1' : '0';
+    }
+    update(); setInterval(update, 60000);
   })();
 
   var renewalCheckbox = document.getElementById('renewalCheckbox');
