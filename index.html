@@ -1430,29 +1430,62 @@
 
   /* ---------- Partnership notice ---------- */
   /* compare plans */
-  .cmp-open{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 auto 14px; padding:9px 16px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--text-dim); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:color .2s, border-color .2s; }
-  .cmp-open svg{ width:15px; height:15px; }
-  .cmp-open:hover{ color:var(--text); border-color:var(--blue); }
-  .cmp-overlay{ position:fixed; inset:0; z-index:90; display:flex; align-items:flex-end; justify-content:center; background:rgba(8,10,16,.5); opacity:0; visibility:hidden; transition:opacity .25s ease, visibility 0s .25s; }
+  .cmp-open{ position:relative; overflow:hidden; isolation:isolate; display:flex; align-items:center; gap:13px; width:100%; max-width:420px; margin:0 auto 16px; padding:11px 14px; border:1px solid transparent; border-radius:20px; text-align:right; font:inherit; color:var(--text); cursor:pointer; -webkit-tap-highlight-color:transparent;
+    background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(120deg, var(--blue), var(--green) 55%, var(--orange)) border-box;
+    box-shadow: 0 12px 28px -18px color-mix(in srgb, var(--blue) 70%, transparent); transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s; }
+  .cmp-open::before{ content:''; position:absolute; inset:0; z-index:-1; background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--blue) 14%, transparent) 50%, transparent 65%); transform:translateX(120%); animation: cmp-shine 5s ease-in-out 1.5s infinite; }
+  @keyframes cmp-shine{ 0%,70%{ transform:translateX(120%); } 100%{ transform:translateX(-120%); } }
+  .cmp-open:active{ transform:scale(.98); }
+  @media (hover:hover){ .cmp-open:hover{ transform:translateY(-2px); box-shadow:0 16px 32px -16px color-mix(in srgb, var(--blue) 80%, transparent); } .cmp-open:hover .cmp-open-ar{ transform:translateX(-4px); } }
+  .cmp-open-ic{ flex:none; display:flex; align-items:flex-end; justify-content:center; gap:3.5px; width:44px; height:44px; padding:10px 0; border-radius:14px; background:var(--surface-2); border:1px solid var(--line-soft); }
+  .cmp-open-ic i{ width:6px; border-radius:3px; }
+  .cmp-open-ic i:nth-child(1){ height:11px; background:var(--blue); }
+  .cmp-open-ic i:nth-child(2){ height:17px; background:var(--green); }
+  .cmp-open-ic i:nth-child(3){ height:24px; background:var(--orange); }
+  .cmp-open-tx{ flex:1; min-width:0; }
+  .cmp-open-tx b{ display:block; font-size:14.5px; font-weight:800; line-height:1.4; }
+  .cmp-open-tx small{ display:block; margin-top:2px; font-size:11.5px; color:var(--text-dim); line-height:1.5; }
+  .cmp-open-ar{ flex:none; width:20px; height:20px; color:var(--text-dim); transition:transform .25s cubic-bezier(.22,1,.36,1); }
+  @media (prefers-reduced-motion: reduce){ .cmp-open::before{ animation:none; } }
+  .cmp-overlay{ position:fixed; inset:0; z-index:90; display:flex; align-items:flex-end; justify-content:center; background:rgba(8,10,16,.55); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); opacity:0; visibility:hidden; transition:opacity .25s ease, visibility 0s .25s; }
   .cmp-overlay.open{ opacity:1; visibility:visible; transition:opacity .25s ease; }
-  .cmp-sheet{ width:100%; max-width:560px; max-height:86vh; display:flex; flex-direction:column; padding:18px 14px calc(16px + env(safe-area-inset-bottom,0px)); border-radius:24px 24px 0 0; background:var(--surface); border:1px solid var(--line); transform:translateY(24px); transition:transform .35s cubic-bezier(.22,1,.36,1); }
+  .cmp-sheet{ position:relative; width:100%; max-width:560px; max-height:90vh; overflow:auto; padding:10px 14px calc(18px + env(safe-area-inset-bottom,0px)); border-radius:28px 28px 0 0; background:var(--surface); border:1px solid var(--line); border-bottom:0; transform:translateY(28px); transition:transform .4s cubic-bezier(.22,1,.36,1); }
+  .cmp-sheet::before{ content:''; display:block; width:38px; height:4px; margin:0 auto 12px; border-radius:4px; background:var(--line); }
   .cmp-overlay.open .cmp-sheet{ transform:none; }
   .cmp-head{ display:flex; align-items:center; justify-content:space-between; }
-  .cmp-head h3{ margin:0; font-size:17px; font-weight:800; }
+  .cmp-head h3{ margin:0; font-size:19px; font-weight:800; }
   .cmp-close{ width:34px; height:34px; border-radius:50%; border:0; background:var(--surface-2); color:var(--text-dim); display:grid; place-items:center; cursor:pointer; }
   .cmp-close svg{ width:16px; height:16px; }
-  .cmp-hint{ margin:8px 0 12px; font-size:12px; line-height:1.9; color:var(--text-dim); }
-  .cmp-scroll{ overflow:auto; -webkit-overflow-scrolling:touch; border-radius:14px; }
-  .cmp-table{ width:100%; border-collapse:separate; border-spacing:0 4px; text-align:center; }
-  .cmp-table th{ position:sticky; top:0; z-index:1; padding:8px 4px; font-size:12.5px; font-weight:800; color:var(--text-dim); background:var(--surface); }
-  .cmp-table td{ padding:0; }
-  .cmp-table td.cmp-gb{ font-size:14px; font-weight:800; white-space:nowrap; padding:0 4px; }
-  .cmp-cell{ display:block; width:100%; padding:7px 2px; border:0; border-radius:11px; background:var(--surface-2); color:var(--text); font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .cmp-cell b{ display:block; font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums; }
-  .cmp-cell small{ display:block; margin-top:1px; font-size:10.5px; color:var(--text-dim); }
-  .cmp-cell.best{ background:var(--green-soft); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--green) 45%, transparent); }
-  .cmp-cell.best small{ color:var(--green); font-weight:700; }
-  .cmp-none{ color:var(--text-faint); font-size:13px; }
+  .cmp-hint{ margin:4px 0 14px; font-size:12.5px; color:var(--text-dim); }
+  .cmp-vols{ display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; margin:0 -14px; padding-inline:14px; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; }
+  .cmp-vols::-webkit-scrollbar{ display:none; }
+  .cmp-vol{ flex:none; scroll-snap-align:center; min-width:62px; padding:9px 13px; border-radius:14px; border:1px solid var(--line); background:var(--surface-2); color:var(--text-dim); font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; transition:background .25s, color .25s, border-color .25s, transform .2s; -webkit-tap-highlight-color:transparent; }
+  .cmp-vol small{ font-size:10.5px; font-weight:600; opacity:.8; margin-inline-start:2px; }
+  .cmp-vol[aria-selected="true"]{ color:#fff; border-color:transparent; background:linear-gradient(160deg,#6a7dff,#4453e0); box-shadow:0 8px 18px -8px rgba(84,104,255,.7); transform:translateY(-1px); }
+  .cmp-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px; }
+  .cmp-card{ --tc:var(--blue); position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; padding:14px 6px 10px; border-radius:20px; background:linear-gradient(180deg, color-mix(in srgb, var(--tc) 11%, var(--surface-2)), var(--surface-2)); border:1px solid color-mix(in srgb, var(--tc) 22%, transparent); animation:cmp-in .5s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(var(--i,0) * 60ms); }
+  .cmp-card[data-tone="green"]{ --tc:var(--green); }
+  .cmp-card[data-tone="orange"]{ --tc:var(--orange); }
+  .cmp-card.best{ border-color:var(--tc); box-shadow:0 14px 30px -16px var(--tc), inset 0 0 0 1px color-mix(in srgb, var(--tc) 55%, transparent); }
+  @keyframes cmp-in{ from{ opacity:0; transform:translateY(12px) scale(.97); } to{ opacity:1; transform:none; } }
+  .cmp-dur{ display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:var(--tc); }
+  .cmp-dur i{ width:6px; height:6px; border-radius:50%; background:var(--tc); }
+  .cmp-price{ margin-top:12px; font-size:30px; font-weight:900; line-height:1.1; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .cmp-unit{ margin-top:2px; font-size:10.5px; font-weight:600; color:var(--text-dim); }
+  .cmp-stats{ width:100%; margin-top:12px; padding-top:10px; border-top:1px dashed color-mix(in srgb, var(--tc) 30%, transparent); display:grid; gap:7px; }
+  .cmp-stat span{ display:block; font-size:10.5px; color:var(--text-dim); }
+  .cmp-stat b{ display:block; margin-top:1px; font-size:12.5px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .cmp-badge{ position:absolute; top:-10px; left:50%; transform:translateX(-50%); white-space:nowrap; padding:3px 10px; border-radius:999px; font-size:10.5px; font-weight:800; color:#fff; background:linear-gradient(135deg, var(--tc), color-mix(in srgb, var(--tc) 55%, #000)); box-shadow:0 6px 14px -6px var(--tc); }
+  .cmp-badge.soft{ color:var(--text-dim); background:var(--surface); border:1px solid var(--line); box-shadow:none; font-weight:700; }
+  .cmp-pick{ width:100%; margin-top:12px; padding:9px 0; border:0; border-radius:12px; font:inherit; font-size:12.5px; font-weight:800; color:var(--tc); cursor:pointer; background:color-mix(in srgb, var(--tc) 14%, transparent); transition:background .2s, color .2s; -webkit-tap-highlight-color:transparent; }
+  .cmp-card.best .cmp-pick{ color:#fff; background:var(--tc); }
+  .cmp-pick:active{ transform:scale(.97); }
+  .cmp-card.na{ justify-content:center; min-height:200px; opacity:.55; background:var(--surface-2); border-style:dashed; border-color:var(--line); }
+  .cmp-card.na .cmp-na{ margin-top:14px; font-size:11.5px; line-height:1.8; color:var(--text-faint); }
+  .cmp-legend{ display:flex; align-items:center; justify-content:center; gap:7px; margin:16px 0 0; font-size:11.5px; color:var(--text-dim); }
+  .cmp-legend .lg-best{ width:14px; height:8px; border-radius:4px; background:linear-gradient(90deg,#6a7dff,#20bfa1); }
+  @media (max-width:360px){ .cmp-price{ font-size:26px; } .cmp-card{ padding-inline:3px; } }
+  @media (prefers-reduced-motion: reduce){ .cmp-card{ animation:none; } .cmp-sheet,.cmp-overlay{ transition:none; } }
   /* daily allowance under a plan */
   .plan-sub{ flex-basis:100%; font-size:11.5px; font-weight:500; color:var(--text-dim); line-height:1.5; }
   /* support status */
@@ -1468,7 +1501,7 @@
   @keyframes sup-pulse{ 50%{ opacity:.35; } }
   .sticky-contact::after{ content:''; position:absolute; top:1px; right:1px; width:11px; height:11px; border-radius:50%; background:var(--green); border:2px solid var(--bg); opacity:0; transition:opacity .3s; }
   .sticky-contact[data-online="1"]::after{ opacity:1; }
-  @media (prefers-reduced-motion: reduce){ .support-status i{ animation:none !important; } .cmp-sheet,.cmp-overlay{ transition:none; } }
+  @media (prefers-reduced-motion: reduce){ .support-status i{ animation:none !important; } }
 
   .partner{
     --tone: var(--green); --tone-soft: var(--green-soft);
@@ -2098,8 +2131,10 @@
       <h3 id="cmpTitle">مقایسه‌ی پلن‌ها</h3>
       <button class="cmp-close" id="cmpClose" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <p class="cmp-hint">قیمت هر گیگ زیر هر قیمت نوشته شده. ارزان‌ترین گزینه‌ی هر ستون سبز شده. روی هر خانه بزنی همون پلن انتخاب می‌شه.</p>
-    <div class="cmp-scroll"><table class="cmp-table" id="cmpTable"></table></div>
+    <p class="cmp-hint">حجم رو انتخاب کن و سه مدت رو کنار هم ببین.</p>
+    <div class="cmp-vols" id="cmpVols" role="tablist" aria-label="حجم"></div>
+    <div class="cmp-cards" id="cmpCards"></div>
+    <p class="cmp-legend"><i class="lg-best"></i>به‌صرفه‌ترین = کم‌ترین هزینه برای هر روز اعتبار</p>
   </div>
 </div>
 
@@ -2280,8 +2315,9 @@
     </div>
 
     <button class="cmp-open" id="cmpOpen" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
-      مقایسه‌ی همه‌ی پلن‌ها
+      <span class="cmp-open-ic" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="cmp-open-tx"><b>مقایسه‌ی همه‌ی پلن‌ها</b><small>حجم رو انتخاب کن و سه مدت رو کنار هم ببین</small></span>
+      <svg class="cmp-open-ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
     </button>
 
     <div class="plans-panel">
@@ -3383,11 +3419,14 @@
 
   // ---------- compare all plans ----------
   (function(){
-    var open = document.getElementById('cmpOpen'), ov = document.getElementById('cmpOverlay'), tbl = document.getElementById('cmpTable'), x = document.getElementById('cmpClose');
-    if(!open || !ov || !tbl) return;
-    var TIERS = [ { id:'tier-blue', tab:'blue', name:'یک‌ماهه' }, { id:'tier-green', tab:'green', name:'دوماهه' }, { id:'tier-orange', tab:'orange', name:'سه‌ماهه' } ];
+    var open = document.getElementById('cmpOpen'), ov = document.getElementById('cmpOverlay'), volsEl = document.getElementById('cmpVols'), cardsEl = document.getElementById('cmpCards'), x = document.getElementById('cmpClose');
+    if(!open || !ov || !volsEl || !cardsEl) return;
+    var TIERS = [ { id:'tier-blue', tab:'blue', tone:'blue', name:'یک‌ماهه', tag:'انعطاف‌پذیر', days:30 }, { id:'tier-green', tab:'green', tone:'green', name:'دوماهه', tag:'متعادل', days:60 }, { id:'tier-orange', tab:'orange', tone:'orange', name:'سه‌ماهه', tag:'بلندمدت', days:90 } ];
+    var current = 100;
     function en(str){ return String(str).replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }); }
-    function money(n){ return toFaDigits(Math.round(n).toLocaleString('en-US')); }
+    function num(n){ return toFaDigits(Math.round(n).toLocaleString('en-US')); }
+    function dec(n){ return toFaDigits((Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '')).replace('.', '٫'); }
+    function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
     function collect(){
       var map = {}, gbs = [];
       TIERS.forEach(function(t, ti){
@@ -3397,47 +3436,59 @@
           var gb = parseInt(en(g.textContent), 10);
           var price = parseInt((hikeOn() && pr.dataset.new) ? pr.dataset.new : pr.dataset.value, 10);
           if(!gb || !price) return;
-          if(!map[gb]){ map[gb] = {}; gbs.push(gb); }
-          map[gb][ti] = { price:price, per:price / gb, row:row };
+          if(gbs.indexOf(gb) < 0) gbs.push(gb);
+          (map[gb] = map[gb] || {})[ti] = { price:price, row:row };
         });
       });
       gbs.sort(function(a, b){ return a - b; });
       return { map:map, gbs:gbs };
     }
-    function build(){
-      var d = collect(), best = {};
-      TIERS.forEach(function(t, ti){ var m = Infinity; d.gbs.forEach(function(gb){ var c = d.map[gb][ti]; if(c && c.per < m) m = c.per; }); best[ti] = m; });
-      tbl.textContent = '';
-      var thead = document.createElement('thead'), hr = document.createElement('tr');
-      ['حجم'].concat(TIERS.map(function(t){ return t.name; })).forEach(function(h){ var th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
-      thead.appendChild(hr); tbl.appendChild(thead);
-      var tb = document.createElement('tbody');
+    function render(){
+      var d = collect(); if(d.gbs.indexOf(current) < 0) current = d.gbs[0];
+      volsEl.textContent = '';
       d.gbs.forEach(function(gb){
-        var tr = document.createElement('tr'), td = document.createElement('td'); td.className = 'cmp-gb'; td.textContent = toFaDigits(gb) + ' گیگ'; tr.appendChild(td);
-        TIERS.forEach(function(t, ti){
-          var c = d.map[gb][ti], cell = document.createElement('td');
-          if(!c){ cell.className = 'cmp-none'; cell.textContent = '—'; }
-          else{
-            var b = document.createElement('button'); b.type = 'button'; b.className = 'cmp-cell' + (c.per === best[ti] ? ' best' : '');
-            var pb = document.createElement('b'); pb.textContent = money(c.price);
-            var sm = document.createElement('small'); sm.textContent = 'هر گیگ ' + money(c.per);
-            b.appendChild(pb); b.appendChild(sm);
-            b.addEventListener('click', function(){ pick(t, c.row); });
-            cell.appendChild(b);
-          }
-          tr.appendChild(cell);
-        });
-        tb.appendChild(tr);
+        var b = el('button', 'cmp-vol'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', gb === current ? 'true' : 'false');
+        b.appendChild(document.createTextNode(toFaDigits(gb))); b.appendChild(el('small', '', 'گیگ'));
+        b.addEventListener('click', function(){ current = gb; render(); });
+        volsEl.appendChild(b);
       });
-      tbl.appendChild(tb);
+      var sel = volsEl.querySelector('[aria-selected="true"]');
+      if(sel && sel.scrollIntoView){ try{ volsEl.scrollTo({ left: sel.offsetLeft - volsEl.clientWidth / 2 + sel.offsetWidth / 2, behavior:'smooth' }); }catch(e){} }
+
+      var row = d.map[current] || {}, bestDay = Infinity, bestPrice = Infinity, bestDayI = -1, bestPriceI = -1;
+      TIERS.forEach(function(t, ti){ var c = row[ti]; if(!c) return;
+        var perDay = c.price / t.days; if(perDay < bestDay){ bestDay = perDay; bestDayI = ti; }
+        if(c.price < bestPrice){ bestPrice = c.price; bestPriceI = ti; } });
+      cardsEl.textContent = '';
+      TIERS.forEach(function(t, ti){
+        var c = row[ti], card = el('div', 'cmp-card'); card.dataset.tone = t.tone; card.style.setProperty('--i', ti);
+        var dur = el('span', 'cmp-dur'); dur.appendChild(el('i')); dur.appendChild(document.createTextNode(t.name)); card.appendChild(dur);
+        if(!c){
+          card.classList.add('na'); card.appendChild(el('div', 'cmp-na', 'برای این حجم\nگزینه‌ای نیست'));
+          card.lastChild.style.whiteSpace = 'pre-line'; cardsEl.appendChild(card); return;
+        }
+        if(ti === bestDayI){ card.classList.add('best'); card.appendChild(el('span', 'cmp-badge', 'به‌صرفه‌ترین')); }
+        else if(ti === bestPriceI){ card.appendChild(el('span', 'cmp-badge', 'ارزان‌ترین')); }
+        else{ card.appendChild(el('span', 'cmp-badge', t.tag)); }
+        card.appendChild(el('div', 'cmp-price', toFaDigits(Math.round(c.price / 1000))));
+        card.appendChild(el('div', 'cmp-unit', 'هزار تومان'));
+        var st = el('div', 'cmp-stats');
+        [['هر گیگ', num(c.price / current) + ' ت'], ['هر روز', dec(c.price / t.days / 1000) + ' هزار ت'], ['روزی', dec(current / t.days) + ' گیگ']].forEach(function(r){
+          var s2 = el('div', 'cmp-stat'); s2.appendChild(el('span', '', r[0])); s2.appendChild(el('b', '', r[1])); st.appendChild(s2); });
+        card.appendChild(st);
+        var pick = el('button', 'cmp-pick', 'انتخاب'); pick.type = 'button';
+        pick.addEventListener('click', function(){ choose(t, c.row); });
+        card.appendChild(pick);
+        cardsEl.appendChild(card);
+      });
     }
-    function show(){ build(); ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false'); }
+    function show(){ render(); ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false'); }
     function hide(){ ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true'); }
-    function pick(t, row){
+    function choose(t, row){
       hide();
       var tab = document.querySelector('.tab[data-target="' + t.tab + '"]');
       if(tab && !tab.classList.contains('active')) tab.click();
-      setTimeout(function(){ row.scrollIntoView({ block:'center', behavior:'smooth' }); setTimeout(function(){ row.click(); }, 350); }, tab && !tab.classList.contains('active') ? 0 : 0);
+      setTimeout(function(){ row.scrollIntoView({ block:'center', behavior:'smooth' }); setTimeout(function(){ row.click(); }, 350); }, 0);
     }
     open.addEventListener('click', show); x.addEventListener('click', hide);
     ov.addEventListener('click', function(e){ if(e.target === ov) hide(); });
