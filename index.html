@@ -1503,6 +1503,43 @@
   .sticky-contact[data-online="1"]::after{ opacity:1; }
   @media (prefers-reduced-motion: reduce){ .support-status i{ animation:none !important; } }
 
+  /* server locations: dotted map */
+  .loc{ margin:30px 0; padding:22px 14px 16px; border-radius:26px; background:var(--surface); border:1px solid var(--line); overflow:hidden; }
+  .loc-head{ text-align:center; }
+  .loc-eyebrow{ font-size:12px; font-weight:800; color:var(--blue); }
+  .loc-title{ margin:4px 0 4px; font-size:20px; font-weight:900; }
+  .loc-sub{ margin:0; font-size:13px; color:var(--text-dim); }
+  .loc-stage{ position:relative; width:100%; max-width:560px; aspect-ratio:5/4; margin:6px auto 0; direction:ltr;
+    -webkit-mask-image: radial-gradient(ellipse 64% 62% at 50% 50%, #000 42%, transparent 100%); mask-image: radial-gradient(ellipse 64% 62% at 50% 50%, #000 42%, transparent 100%); }
+  .loc-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .loc-svg path{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .loc-svg .base{ stroke:color-mix(in srgb, var(--text) 17%, transparent); }
+  .loc-svg .cd{ stroke:color-mix(in srgb, var(--blue) 52%, transparent); transition:stroke .5s; }
+  .loc-svg .cd.on{ stroke:var(--green); }
+  .loc-svg .halo{ stroke:var(--green); opacity:0; transition:opacity .5s; }
+  .loc-svg .halo.on{ opacity:.26; }
+  .loc-svg .ir{ stroke:color-mix(in srgb, var(--orange) 78%, transparent); }
+  .loc-svg .arc, .loc-svg .arc-run{ stroke:var(--green); stroke-width:1.8; vector-effect:non-scaling-stroke; }
+  .loc-svg .arc{ opacity:.35; }
+  .loc-svg .arc-run{ stroke-dasharray:7 93; animation:loc-run 2.2s linear infinite; }
+  @keyframes loc-run{ from{ stroke-dashoffset:7; } to{ stroke-dashoffset:-93; } }
+  .loc-svg .dot-o{ fill:var(--orange); }
+  .loc-svg .dot-d{ fill:var(--green); }
+  .loc-svg .ping{ fill:none; stroke:var(--green); stroke-width:1.5; vector-effect:non-scaling-stroke; transform-box:fill-box; transform-origin:center; animation:loc-ping 2s ease-out infinite; }
+  .loc-svg .ping-o{ stroke:var(--orange); }
+  @keyframes loc-ping{ from{ transform:scale(.4); opacity:.9; } to{ transform:scale(2.6); opacity:0; } }
+  .loc-pin{ position:absolute; z-index:2; transform:translate(-50%,-100%); white-space:nowrap; font-size:11.5px; font-weight:800; line-height:1; direction:rtl; pointer-events:none; opacity:0; transition:opacity .4s; }
+  .loc-pin.show{ opacity:1; }
+  .loc-pin--origin{ padding:4px 9px; border-radius:999px; color:var(--orange); background:var(--surface); border:1px solid color-mix(in srgb, var(--orange) 40%, transparent); margin-top:-12px; }
+  .loc-pin--dest{ display:inline-flex; align-items:center; gap:6px; padding:4px 11px 4px 6px; border-radius:999px; color:var(--text); background:var(--surface); border:1px solid color-mix(in srgb, var(--green) 55%, transparent); box-shadow:0 8px 20px -8px rgba(0,0,0,.45); margin-top:-12px; font-size:12.5px; }
+  .loc-pin--dest img{ width:20px; height:20px; border-radius:50%; display:block; }
+  .loc-chips{ display:flex; gap:8px; margin:12px -14px 0; padding:2px 14px 6px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; }
+  .loc-chips::-webkit-scrollbar{ display:none; }
+  .loc-chip{ flex:none; scroll-snap-align:center; display:inline-flex; align-items:center; gap:8px; padding:6px 14px 6px 10px; border-radius:999px; border:1px solid var(--line); background:var(--surface-2); color:var(--text-dim); font:inherit; font-size:13px; font-weight:700; cursor:pointer; transition:background .3s, color .3s, border-color .3s; -webkit-tap-highlight-color:transparent; }
+  .loc-chip img{ width:24px; height:24px; border-radius:50%; display:block; }
+  .loc-chip[aria-selected="true"]{ color:var(--text); border-color:var(--green); background:var(--green-soft); }
+  @media (prefers-reduced-motion: reduce){ .loc-svg .arc-run, .loc-svg .ping{ animation:none; } }
+
   .partner{
     --tone: var(--green); --tone-soft: var(--green-soft);
     position:relative; isolation:isolate; overflow:hidden;
@@ -2583,6 +2620,21 @@
       </section>
 
     </div>
+    <!-- server locations: dotted map that pans to the selected country. Edit LOCATIONS in the script to add / remove countries -->
+    <section class="loc" id="locSection" aria-labelledby="locTitle">
+      <div class="loc-head">
+        <span class="loc-eyebrow">لوکیشن‌ها</span>
+        <h3 class="loc-title" id="locTitle">سرور در ۱۰ کشور</h3>
+        <p class="loc-sub">مسیر اتصال از ایران تا هر لوکیشن رو ببین.</p>
+      </div>
+      <div class="loc-stage" id="locStage">
+        <svg class="loc-svg" id="locSvg" viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <span class="loc-pin loc-pin--origin" id="locOrigin">ایران</span>
+        <span class="loc-pin loc-pin--dest" id="locDest"><img alt=""><b></b></span>
+      </div>
+      <div class="loc-chips" id="locChips" role="tablist" aria-label="لوکیشن‌ها"></div>
+    </section>
+
     <section class="partner" id="partnerSection" aria-labelledby="partnerTitle">
       <span class="partner-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
       <div class="partner-body">
@@ -3493,6 +3545,133 @@
     open.addEventListener('click', show); x.addEventListener('click', hide);
     ov.addEventListener('click', function(e){ if(e.target === ov) hide(); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && ov.classList.contains('open')) hide(); });
+  })();
+
+
+  // ---------- server locations: dotted map ----------
+  (function(){
+    // round flags: the official-proportion square flags (flag-icons, MIT / public-domain flags) clipped to a circle
+    function svgFlag(inner){
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512"><defs><clipPath id="c"><circle cx="256" cy="256" r="256"/></clipPath>' +
+        '<radialGradient id="g" cx=".3" cy=".22" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></radialGradient></defs>' +
+        '<g clip-path="url(#c)">' + inner + '<circle cx="256" cy="256" r="256" fill="url(#g)"/></g><circle cx="256" cy="256" r="253" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="6"/></svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+    var FLAG = {
+      de: svgFlag("<path fill=\"#fc0\" d=\"M0 341.3h512V512H0z\"/><path fill=\"#000001\" d=\"M0 0h512v170.7H0z\"/><path fill=\"red\" d=\"M0 170.7h512v170.6H0z\"/>"),
+      se: svgFlag("<path fill=\"#005293\" d=\"M0 0h512v512H0z\"/><path fill=\"#fecb00\" d=\"M134 0v204.8H0v102.4h134V512h102.4V307.2H512V204.8H236.4V0z\"/>"),
+      dk: svgFlag("<path fill=\"#c8102e\" d=\"M0 0h512.1v512H0z\"/><path fill=\"#fff\" d=\"M144 0h73.1v512H144z\"/><path fill=\"#fff\" d=\"M0 219.4h512.1v73.2H0z\"/>"),
+      be: svgFlag("<g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"#000001\" d=\"M0 0h170.7v512H0z\"/><path fill=\"#ffd90c\" d=\"M170.7 0h170.6v512H170.7z\"/><path fill=\"#f31830\" d=\"M341.3 0H512v512H341.3z\"/></g>"),
+      it: svgFlag("<g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"#fff\" d=\"M0 0h512v512H0z\"/><path fill=\"#009246\" d=\"M0 0h170.7v512H0z\"/><path fill=\"#ce2b37\" d=\"M341.3 0H512v512H341.3z\"/></g>"),
+      fr: svgFlag("<path fill=\"#fff\" d=\"M0 0h512v512H0z\"/><path fill=\"#000091\" d=\"M0 0h170.7v512H0z\"/><path fill=\"#e1000f\" d=\"M341.3 0H512v512H341.3z\"/>"),
+      us: svgFlag("<path fill=\"#bd3d44\" d=\"M0 0h512v512H0\"/><path stroke=\"#fff\" stroke-width=\"40\" d=\"M0 58h512M0 137h512M0 216h512M0 295h512M0 374h512M0 453h512\"/><path fill=\"#192f5d\" d=\"M0 0h390v275H0z\"/><marker id=\"us-a\" markerHeight=\"30\" markerWidth=\"30\"><path fill=\"#fff\" d=\"m15 0 9.3 28.6L0 11h30L5.7 28.6\"/></marker><path fill=\"none\" marker-mid=\"url(#us-a)\" d=\"m0 0 18 11h65 65 65 65 66L51 39h65 65 65 65L18 66h65 65 65 65 66L51 94h65 65 65 65L18 121h65 65 65 65 66L51 149h65 65 65 65L18 177h65 65 65 65 66L51 205h65 65 65 65L18 232h65 65 65 65 66z\"/>"),
+      pl: svgFlag("<g fill-rule=\"evenodd\"><path fill=\"#fff\" d=\"M512 512H0V0h512z\"/><path fill=\"#dc143c\" d=\"M512 512H0V256h512z\"/></g>"),
+      tr: svgFlag("<g fill-rule=\"evenodd\"><path fill=\"#e30a17\" d=\"M0 0h512v512H0z\"/><path fill=\"#fff\" d=\"M348.8 264c0 70.6-58.3 127.9-130.1 127.9s-130.1-57.3-130.1-128 58.2-127.8 130-127.8S348.9 193.3 348.9 264z\"/><path fill=\"#e30a17\" d=\"M355.3 264c0 56.5-46.6 102.3-104.1 102.3s-104-45.8-104-102.3 46.5-102.3 104-102.3 104 45.8 104 102.3z\"/><path fill=\"#fff\" d=\"m374.1 204.2-1 47.3-44.2 12 43.5 15.5-1 43.3 28.3-33.8 42.9 14.8-24.8-36.3 30.2-36.1-46.4 12.8z\"/></g>"),
+      al: svgFlag("<path fill=\"red\" d=\"M0 0h512v512H0z\"/><path id=\"al-a\" fill=\"#000001\" d=\"M204.9 99.5c-5 0-13.2 1.6-13 5.4-14-2.3-15.4 3.4-14.6 8.5q2.3-3 4.2-3.3 2.8-.4 5.8 1.5a23 23 0 0 1 5 4.4c-4.8 1.1-8.6.4-12.4-.3a18 18 0 0 1-6.1-2.5c-1.6-1.1-2.1-2.1-4.6-4.7-2.9-3-6-2.1-5 2.5 2.2 4.3 6 6.3 10.7 7 2.2.4 5.6 1.2 9.4 1.2s8.1-.5 10.5 0c-1.4.8-3 2.4-6.2 3s-8-2-11-2.6c.4 2.5 3.5 4.8 9.7 6 10.2 2.2 18.7 4 24.3 7s9.1 6.8 11.6 9.8c5 6 5.3 10.5 5.6 11.5 1 9.5-2.2 14.8-8.4 16.4-3 .8-8.5-.7-10.5-3-2-2.4-4-6.4-3.4-12.7.5-2.5 3.4-9 1-10.3a292 292 0 0 0-34.4-16c-2.7-1.1-5 2.5-5.8 4A54 54 0 0 1 129 107c-4.6-8.1-12.1 0-10.9 7.7 2.1 8.6 8.6 14.8 16.5 19.2 8 4.5 18.1 8.8 28.3 8.6 5.5 1 5.5 8.2-1.1 9.5-13 0-23.2-.2-32.9-9.6-7.4-6.7-11.5 1.3-9.4 5.8 3.6 14 23.6 18 43.8 13.4 7.8-1.3 3.1 7 .9 7.2-8.4 6-23.5 12-36.8-.1-6.1-4.7-10.2-.7-8 6 6 17.5 28.5 13.8 44 5.2 4-2.2 7.6 3 2.7 6.9-19.2 13.4-28.9 13.6-37.6 8.4-10.8-4.3-11.8 7.8-5.3 11.8 7.2 4.4 25.4 1 38.9-7.4 5.7-4.2 6 2.4 2.3 5-15.9 13.8-22.2 17.5-38.8 15.2-8.2-.6-8 9.5-1.6 13.5 8.8 5.4 26.1-3.6 39.5-14.7 5.6-3 6.6 2 3.8 7.8a57 57 0 0 1-23.3 19.2 29 29 0 0 1-19.5.7c-6.2-2.2-7 4.2-3.6 10 2 3.5 10.6 4.7 19.7 1.4 9.2-3.2 19-10.8 25.7-19.8 6-5.1 5.2 1.8 2.5 6.7-13.5 21.3-25.9 29.2-42.1 27.9-7.3-1.2-8.9 4.4-4.3 9.6 8 6.7 18.2 6.4 27-.2a751 751 0 0 0 30.8-32.6c5.5-4.4 7.3 0 5.7 9-1.5 5.1-5.2 10.5-15.3 14.5-7 4-1.8 9.4 3.4 9.5 2.9 0 8.7-3.3 13-8.3 5.9-6.5 6.2-11 9.5-21.1 3-5 8.4-2.7 8.4 2.5-2.6 10.2-4.8 12-10 16.2-5.1 4.7 3.4 6.3 6.3 4.4 8.3-5.6 11.3-12.8 14.1-19.4 2-4.8 7.8-2.5 5.1 5.3-6.4 18.5-17 25.8-35.5 29.6-1.9.3-3 1.4-2.4 3.6l7.5 7.5c-11.5 3.3-20.8 5.2-32.2 8.5L142 300.6c-1.5-3.4-2.2-8.7-10.4-5-5.7-2.6-8.2-1.6-11.4 1 4.5.1 6.5 1.3 8.3 3.4 2.3 6 7.6 6.6 13 5 3.5 2.9 5.4 5.2 9 8.2l-17.8-.6c-6.3-6.7-11.3-6.3-15.8-1-3.5.5-5 .5-7.3 4.7 3.7-1.5 6-2 7.7-.3 6.6 3.9 11 3 14.3 0l18.7 1.1c-2.3 2-5.6 3.1-8 5.2-9.7-2.8-14.7 1-16.4 8.8a18 18 0 0 0-1.4 10c1-3.2 2.5-5.9 5.3-7.6 8.6 2.2 11.8-1.3 12.3-6.5 4.2-3.4 10.5-4.1 14.6-7.6 4.9 1.6 7.2 2.6 12.1 4.1q2.5 8 12 6c7.7.3 6.3 3.4 7 5.9 2-3.6 2-7-2.8-10.3-1.7-4.6-5.5-6.7-10.4-4-4.7-1.3-5.9-3.2-10.5-4.6 11.7-3.7 20-4.5 31.8-8.3 3 2.8 5.2 4.8 8.2 7.2q2.5 1.6 4 0c7.3-10.6 10.6-20 17.4-27 2.6-2.9 6-6.8 9.6-7.8 1.8-.4 4-.2 5.5 1.4 1.4 1.6 2.6 4.4 2 8.7-.6 6.2-2 8.2-3.8 11.8s-3.9 6-6 8.8c-4.4 5.7-10.1 9-13.5 11.2-6.8 4.4-9.7 2.5-15 2.2-6.7.8-8.5 4.1-3 8.7a21 21 0 0 0 13.7 2.3c3.3-.6 7-4.8 9.8-7 3-3.6 8.1.6 4.7 4.7-6.3 7.5-12.6 12.4-20.3 12.3-8.2 1-6.7 5.7-1.3 7.9 9.8 4 18.6-3.5 23-8.5 3.5-3.7 6-3.9 5.3 2-3.4 10.5-8.1 14.6-15.7 15.1-6.2-.5-6.3 4.2-1.7 7.5 10.3 7 17.7-5 21.2-12.4 2.5-6.6 6.3-3.5 6.7 2 0 7.3-3.2 13.2-12 20.7 6.7 10.7 14.5 21.7 21.3 32.5l20.5-228.2-20.5-36c-2.1-2-9.3-10.5-11.2-11.7-.7-.7-1.1-1.2-.1-1.6s3.2-.8 4.8-1c-4.4-4.4-8-5.8-16.3-8.2 2-.8 4-.3 9.9-.6a32 32 0 0 0-14.4-11c4.5-3 5.3-3.3 9.8-7-7.7-.6-14.3-2-20.8-4a41 41 0 0 0-12.8-3.7m.7 9c4 0 6.6 1.4 6.6 3s-2.5 3.1-6.6 3.1-6.6-1.5-6.6-3.2 2.6-3 6.6-3z\"/><use xlink:href=\"#al-a\" width=\"100%\" height=\"100%\" transform=\"matrix(-1 0 0 1 512 0)\"/>"),
+      globe: svgFlag('<rect width="512" height="512" fill="#2F6BFF"/><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="11"><ellipse cx="256" cy="256" rx="112" ry="256"/><ellipse cx="256" cy="256" rx="208" ry="256"/><path d="M0 256h512M32 144h448M32 368h448"/></g>')
+    };
+    var LOCATIONS = [
+      { id:'de', name:'آلمان' }, { id:'se', name:'سوئد' }, { id:'dk', name:'دانمارک' }, { id:'be', name:'بلژیک' }, { id:'it', name:'ایتالیا' },
+      { id:'fr', name:'فرانسه' }, { id:'us', name:'آمریکا' }, { id:'pl', name:'لهستان' }, { id:'tr', name:'ترکیه' }, { id:'al', name:'آلبانی' }
+    ];
+    // land dots (run-length coded, generated from Natural Earth country shapes, Mercator, 1.1° grid)
+    var MAP = {"enc": {"base": "000f03001201001407001g1c003n04003t03010f03010v02011202011506011h1b013n03013t03020a03021209021l18023n03025v04030903031208031i1b033n03035u04040804040u0304110a041h1b043o02045u05050804050i02050u0505110a051i19054y03055u08060704060d01060i02060q03060v05061208061j18064x04065s0a070703070c04070i02070p04070x03071k18074t07075r0b080c05080i04080p04080y03081r11084s06085n0f090c05090j03090p04090y03091504091s10094r05095k0i0a0b0b0a0q030a0v020a0y0b0a1t0z0a4q050a5j0j0b0c020b0g060b0q030b0u030b0y0c0b1t0z0b4p050b5h0l0c0f030c0v020c0y0b0c1u0y0c4p040c5h0l0d0f010d11040d17010d1u0y0d4o040d5g0m0e05060e1v0w0e4o030e5h0l0f05070f0v050f1v0x0f4n040f5g0m0g05080g0l020g0q040g0v040g12020g16020g19020g1v0x0g4n030g5b0r0h05070h0d010h0l020h0q040h0v040h11030h15030h19030h1w0t0h4n030h5b0r0i05060i0c020i0k030i0r020i0v030i110c0i1w0u0i4m030i51020i5b0r0j04060j0b060j0i010j0k020j0p050j0v020j10090j1b010j1w0u0j4m030j51030j56010j5b0r0k04050k0a090k0k030k0q040k0v020k10090k1a030k1w0s0k2p010k4m030k51030k56010k59020k5c0q0l04050l0a0d0l0r030l100e0l1w0t0l4l040l50040l56010l580u0m05040m0a0d0m0r030m0v020m100f0m1v0v0m4l040m50040m550x0n06020n0c0b0n0v030n100h0n1y0s0n4m030n4z050n55020n580u0o0a0d0o0u040o110g0o1z0o0o2o020o3w050o4n030o4z050o550x0p0b010p0f0a0p0u050p110j0p1w0r0p3w070p4z050p560w0q02010q0d0d0q0u050q130h0q1w0t0q3t090q4z050q550x0r00030r04010r07010r0c0e0r0s020r0v030r14020r17020r1c090r1w0t0r3s0a0r43010r4t010r4z050r550x0s00090s0c0d0s0r040s0w040s14040s1c090s1x010s200o0s3r0e0s4t040s50040s550x0t000b0t0f050t0n020t0s010t0u010t0w040t11010t14040t1c090t200n0t3q020t3t0f0t4t050t50040t560w0u000e0u0f020u0k020u0w060u14040u1e060u1z0m0u3p030u3u0f0u4m010u4r010u4t060u51040u560w0v000e0v0j040v0s030v0w060v14040v1f060v1y0l0v3o020v3v0f0v4e020v4l020v4o0c0v51040v560w0w000e0w0h020w0k060w0r0b0w14040w1c020w1g070w1y0j0w3o010w3w0f0w4e030w4j0m0w560w0x00180x1c020x1g080x1x0j0x3n020x3w0g0x4e020x4i0m0x560w0y00180y1g080y1x0i0y3n010y3w0g0y4e020y4i0m0y550x0z00170z1f0b0z1y0h0z3m020z3w090z46050z4e0p0z540y100014101f05101m04101x0g102p02102s05103m02103w0a104802104c1q110015111f06111n02111y0d112o09113l02113x09114b1r120013121402121b0a121z0b122q08123k03123x09124b1r130013131403131b0b131z0a132p08133k02133w0a134801134b1r140012141404141b01141f08141z0a142q06143j04143v0c14481u150010151303151702151h06151z0a152r03153i03153u28160010161401161h06162008163h04163u2817000z171602171i03172008173g05173t2918000y181601181901181b02181e02181k02182107183f06183t2919000x191901191b06192107193f06193u281a000x1a1b061a22051a3f071a3u281b000w1b1b081b24031b3f061b3u281c000w1c1c071c1n011c25021c3f061c3v021c40221d000w1d1b081d1n011d3f061d40221e000w1e1b081e1m031e3f041e3v271f000y1f1b0e1f35021f3f031f3w261g000y1g1c0e1g35021g3w261h000y1h0z011h1c0e1h35031h3u011h3w261i00121i1c0e1i35031i3t291j00131j1c0f1j35021j3t291k00141k1c0g1k36031k3t291l00171l1a0k1l33021l36031l3s2a1m00171m1a0k1m32031m37031m3v271n01161n1a0l1n31041n37031n3w261o01171o1b0l1o32031o36051o3e031o3w261p02161p1b0l1p31031p36061p3e021p3w261q02171q1a0m1q36051q3d021q3w261r011r1r1u011r36051r3n011r3w261s021k1s1p021s1u011s35011s3l051s3v271t03021t061f1t1o021t1t041t3m061t3v271u04021u0w0o1u1l031u1t051u3m2g1v130k1v1s061v3m2g1w140e1w1k031w1x011w3g0t1w4a1s1x150d1x1l031x3g041x3n0f1x43031x490a1x4n1f1y160c1y1l061y3n0e1y44021y480a1y4m1g1z17071z1n031z3o0d1z45011z48091z4l1h201706201m02203o0c204908204k1i211703213207213p0b214b06214l1h221703223208223r01223t06224c06224m1g23320b233t05234c07234n1f243209243t05244e05244o1e253208253t03254e05254m1g263208263t03264f02264i01264n1f273208273t03274i01274n1f283207283u01284n01284r1b293404293c08293u01294801294a05294t192a390b2a47092a4u182b340g2b44012b47092b4u182c340g2c46092c4t192d320j2d460a2d4t192e0c032e320m2e3s042e460b2e4u182f0c022f0f072f310o2f3s082f41032f450d2f4u182g0d012g0g072g311h2g4u182h0e012h0g082h0p022h311h2h4u182i0e022i0h0a2i30152i460c2i4v172j0e022j0i0a2j2y172j460d2j4v172k0g012k0j092k1a012k2x182k470d2k4p012k4v172l0g012l0j0b2l2x192l480d2l4o022l4u032l4z132m0h012m0k092m1b012m2w1a2m480d2m4o022m4z132n0i012n0l082n2v1c2n490j2n51112o0m072o16052o2v1d2o4a0j2o510k2o5m0g2p0m082p11022p1b012p2v1d2p4a0i2p520f2p5m0e2q0m082q10032q1c032q2v1d2q4b0g2q540d2q5m0d2r0n082r10032r1g032r2v1d2r4b0g2r540b2r5n0b2r61012s0p0d2s1b022s1f042s1l022s2v1e2s4c0e2s55092s5o0b2t0r0b2t2v1e2t4d0b2t55082t5o0c2u0t082u2v1f2u4d092u55072u5o012u5r0a2v0y092v2u1h2v4d072v56052v5r0a2w0z072w2v1h2w4d062w56052w5r0b2x12042x2v1i2x4e012x56052x5s012x5u082y13032y1g012y1i012y2v1j2y4k012y57042y5s012y5w062z14022z1e062z1p022z2x1h2z4g052z57042z5s012z5w04301502301d0e302x1n305802305x02311604311b0h312y1m315801315b01315r02", "de": "1l3i011m3i041n3h061o3h061p3g081q3f091r3g071s3g051t3g061u3h051v3h05", "se": "0t3s010u3s020v3q050w3p070x3p070y3o080z3o08103o08113n07123n07133m08143n06153l08163l06173l06183l05193l051a3m041b3l051c3l061d3l061e3k071f3k051g3l041g3r011h3l051i3l041j3m021k3m01", "dk": "1h3j011i3i021j3h031j3l011k3h021k3k02", "be": "1r3c041s3e02", "it": "1x3k031y3g071z3g06203h01203j03213k03223k03233l04243h02243n03253i01253o01253q01263i01263p01273o01283m02", "fr": "1s3b031t3a061u37011u39081v360b1w38081x39071y39071z3907203908213905213f02223a03223i01233i01", "us": "1u070p1v05011v070w1w050z1w1j011x05101x1i031y05111y1i031z05121z1e07200512201d07210512211a08220512221a0823051e24051c25051a2606182706182807162907162a08152b08152c0a112d0c0y2e0f0u2f0m0m2g0n0e2g14042h0o012h0r052h0z022h17022i0r032i17022j0s022j17022k0s022k18012l1801", "pl": "1m3o071n3n091o3n091p3o081q3o081r3o081s3q051t3s03", "tr": "233y02234403243y0124410d253z0f263y0g273y0h283z0g293z09294901", "al": "223s01233s01243s01253s01", "ir": "264e01264h01274f03284f04284o03294f0e2a4g0e2b4g0e2c4f0e2d4g0d2e4h0d2f4i0c2g4i0c2h4k0a2i4l0a2j4m092k4q052l4t01"}, "cent": {"de": [10.3, 69.2], "se": [16.9, 46.4], "dk": [10.1, 61.1], "be": [4.6, 70.3], "it": [12.1, 81.4], "fr": [2.6, 76.5], "us": [-99.2, 85.2], "pl": [19.5, 67.8], "tr": [35.2, 86.6], "al": [20.2, 83.6], "ir": [54.2, 94.5]}, "S": 1.1, "LON0": -130, "LON1": 110, "LAT1": 78, "H": 121.0};
+    var box = document.getElementById('locSection'), stage = document.getElementById('locStage'), svg = document.getElementById('locSvg'),
+        chipsEl = document.getElementById('locChips'), pinO = document.getElementById('locOrigin'), pinD = document.getElementById('locDest');
+    if(!box || !stage || !svg) return;
+    var NS = 'http://www.w3.org/2000/svg', S = MAP.S, LON0 = MAP.LON0, H = MAP.H, RATIO = 0.8;
+    function mk(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for(var k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
+    function merc(lat){ return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; }
+    var Y1 = merc(MAP.LAT1);
+    function pt(lon, lat){ return [lon, Y1 - merc(lat)]; }
+    function decode(str){
+      var d = '';
+      for(var i = 0; i + 5 < str.length + 0; i += 6){
+        var r = parseInt(str.substr(i, 2), 36), c = parseInt(str.substr(i + 2, 2), 36), n = parseInt(str.substr(i + 4, 2), 36);
+        for(var k = 0; k < n; k++){ d += 'M' + (LON0 + (c + k + .5) * S).toFixed(1) + ' ' + ((r + .5) * S).toFixed(1) + 'h0'; }
+      }
+      return d;
+    }
+    var SW = S * 0.62;
+    mk('path', { 'class':'base', d:decode(MAP.enc.base), 'stroke-width':SW }, svg);
+    mk('path', { 'class':'ir', d:decode(MAP.enc.ir), 'stroke-width':SW }, svg);
+    var halos = {}, fills = {};
+    LOCATIONS.forEach(function(L){ halos[L.id] = mk('path', { 'class':'halo', d:decode(MAP.enc[L.id]), 'stroke-width':SW * 2.6 }, svg); });
+    LOCATIONS.forEach(function(L){ fills[L.id] = mk('path', { 'class':'cd', d:decode(MAP.enc[L.id]), 'stroke-width':SW }, svg); });
+    var T = pt(51.4, 35.7);                                       // Tehran
+    var arc = mk('path', { 'class':'arc', pathLength:100 }, svg), run = mk('path', { 'class':'arc-run', pathLength:100 }, svg);
+    var pingO = mk('circle', { 'class':'ping ping-o' }, svg), dotO = mk('circle', { 'class':'dot-o' }, svg);
+    var pingD = mk('circle', { 'class':'ping' }, svg), dotD = mk('circle', { 'class':'dot-d' }, svg);
+    dotO.setAttribute('cx', T[0]); dotO.setAttribute('cy', T[1]); pingO.setAttribute('cx', T[0]); pingO.setAttribute('cy', T[1]);
+
+    var view = { cx:20, cy:30, w:70 }, cur = -1, anim = null, timer = null, userTouched = false, chips = [];
+    function setView(v){
+      view = v; var h = v.w * RATIO;
+      svg.setAttribute('viewBox', (v.cx - v.w / 2).toFixed(2) + ' ' + (v.cy - h / 2).toFixed(2) + ' ' + v.w.toFixed(2) + ' ' + h.toFixed(2));
+      var r = v.w * 0.0105;
+      dotO.setAttribute('r', r); pingO.setAttribute('r', r * 1.6); dotD.setAttribute('r', r); pingD.setAttribute('r', r * 1.6);
+      place();
+    }
+    function toPx(x, y){
+      var W = stage.clientWidth, Hh = stage.clientHeight, h = view.w * RATIO;
+      return [(x - (view.cx - view.w / 2)) / view.w * W, (y - (view.cy - h / 2)) / h * Hh];
+    }
+    var destPt = null;
+    function place(){
+      var o = toPx(T[0], T[1]); pinO.style.left = o[0].toFixed(1) + 'px'; pinO.style.top = o[1].toFixed(1) + 'px';
+      if(destPt){ var d = toPx(destPt[0], destPt[1]); pinD.style.left = d[0].toFixed(1) + 'px'; pinD.style.top = d[1].toFixed(1) + 'px'; }
+    }
+    function targetView(D){
+      var minx = Math.min(T[0], D[0]), maxx = Math.max(T[0], D[0]), miny = Math.min(T[1], D[1]), maxy = Math.max(T[1], D[1]);
+      var bw = maxx - minx, bh = maxy - miny, pad = Math.max(11, Math.max(bw, bh * 1.25) * 0.2);
+      var w = Math.max(64, bw + pad * 2, (bh + pad * 2) / RATIO);
+      w = Math.min(w, 230);
+      return { cx:(minx + maxx) / 2, cy:(miny + maxy) / 2 - w * 0.02, w:w };
+    }
+    function ease(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function flyTo(v){
+      if(anim) cancelAnimationFrame(anim);
+      if(reduceMotion){ setView(v); return; }
+      var from = { cx:view.cx, cy:view.cy, w:view.w }, t0 = null, dur = 1000;
+      function step(ts){
+        if(t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur), e = ease(p);
+        setView({ cx:from.cx + (v.cx - from.cx) * e, cy:from.cy + (v.cy - from.cy) * e, w:Math.exp(Math.log(from.w) + (Math.log(v.w) - Math.log(from.w)) * e) });
+        if(p < 1) anim = requestAnimationFrame(step); else anim = null;
+      }
+      anim = requestAnimationFrame(step);
+    }
+    function flagImg(src){ var im = new Image(); im.src = src; im.alt = ''; im.decoding = 'async'; im.draggable = false; return im; }
+
+    LOCATIONS.forEach(function(L, i){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'loc-chip'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false');
+      b.appendChild(flagImg(FLAG[L.id])); b.appendChild(document.createTextNode(L.name));
+      b.addEventListener('click', function(){ userTouched = true; stop(); select(i); });
+      chipsEl.appendChild(b); chips.push(b);
+    });
+    function select(i){
+      if(i === cur) return;
+      if(cur >= 0){ chips[cur].setAttribute('aria-selected', 'false'); fills[LOCATIONS[cur].id].classList.remove('on'); halos[LOCATIONS[cur].id].classList.remove('on'); }
+      cur = i; var L = LOCATIONS[i], D = MAP.cent[L.id];
+      chips[i].setAttribute('aria-selected', 'true'); fills[L.id].classList.add('on'); halos[L.id].classList.add('on');
+      try{ chipsEl.scrollTo({ left: chips[i].offsetLeft - chipsEl.clientWidth / 2 + chips[i].offsetWidth / 2, behavior:'smooth' }); }catch(e){}
+      var dx = (T[0] + D[0]) / 2, dy = (T[1] + D[1]) / 2 - Math.hypot(D[0] - T[0], D[1] - T[1]) * 0.22;
+      arc.setAttribute('d', 'M' + T[0] + ' ' + T[1] + ' Q' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ' ' + D[0] + ' ' + D[1]); run.setAttribute('d', arc.getAttribute('d'));
+      dotD.setAttribute('cx', D[0]); dotD.setAttribute('cy', D[1]); pingD.setAttribute('cx', D[0]); pingD.setAttribute('cy', D[1]);
+      destPt = D; pinD.querySelector('img').src = FLAG[L.id]; pinD.querySelector('b').textContent = L.name;
+      pinO.classList.add('show'); pinD.classList.add('show');
+      flyTo(targetView(D)); place();
+    }
+    function stop(){ if(timer){ clearInterval(timer); timer = null; } }
+    function start(){ if(reduceMotion || userTouched || timer) return; timer = setInterval(function(){ select((cur + 1) % LOCATIONS.length); }, 3800); }
+    document.getElementById('locTitle').textContent = 'سرور در ' + toFaDigits(LOCATIONS.length) + ' کشور';
+    setView(targetView(MAP.cent.de));
+    window.addEventListener('resize', place);
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(en){
+        if(en[0].isIntersecting){ if(cur < 0) select(0); start(); } else stop();
+      }, { threshold:.3 }).observe(box);
+    } else { select(0); }
   })();
 
   // ---------- support hours status (Tehran time) ----------
