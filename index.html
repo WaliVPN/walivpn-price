@@ -1143,6 +1143,7 @@
      A dark, glossy "sale" card on both themes: mesh glow, dot grid, a huge gradient 10%,
      a flip-clock style countdown and a slow shine sweeping across. Rose accent, amber in the last 24h. */
   .promo[hidden]{ display:none; }
+  .renewal-toggle{ display:none !important; }   /* renewal toggle removed: renewal costs the same as a new purchase */
   .promo{
     --accent: #ff4d7d; --accent-2: #ff9a62; --accent-soft: rgba(255,77,125,.18);
     position: relative; overflow: hidden; isolation:isolate; display:flex; align-items:center; gap: 28px;
@@ -2272,7 +2273,7 @@
       <div class="promo-ticker" aria-hidden="true"><div class="promo-track"><span>تخفیف ۱۰٪</span><b>⚡</b><span>خرید و تمدید</span><b>⚡</b><span>فرصت محدود</span><b>⚡</b><span>تخفیف ۱۰٪</span><b>⚡</b><span>خرید و تمدید</span><b>⚡</b><span>فرصت محدود</span><b>⚡</b><span>تخفیف ۱۰٪</span><b>⚡</b><span>خرید و تمدید</span><b>⚡</b><span>فرصت محدود</span><b>⚡</b><span>تخفیف ۱۰٪</span><b>⚡</b><span>خرید و تمدید</span><b>⚡</b><span>فرصت محدود</span><b>⚡</b><span>تخفیف ۱۰٪</span><b>⚡</b><span>خرید و تمدید</span><b>⚡</b><span>فرصت محدود</span><b>⚡</b><span>تخفیف ۱۰٪</span><b>⚡</b><span>خرید و تمدید</span><b>⚡</b><span>فرصت محدود</span><b>⚡</b></div></div>
       <div class="promo-stub"><span class="promo-rays" aria-hidden="true"></span><span class="promo-off">تخفیف ویژه</span><span class="promo-pct" aria-label="ده درصد"><span id="promoPct">۱۰٪</span></span></div>
       <div class="promo-body">
-        <span class="promo-tag"><span class="promo-pulse" aria-hidden="true"></span><span id="promoTagText">تا پایان روز ۲۲ آبان</span></span>
+        <span class="promo-tag"><span class="promo-pulse" aria-hidden="true"></span><span id="promoTagText">تخفیف ویژه‌ی این هفته · تا پایان ۲۰ آذر</span></span>
         <div class="promo-title">روی همه پلن‌ها<small>چه خرید جدید، چه تمدید</small></div>
         <div class="promo-timer" role="timer" aria-label="زمان باقی‌مانده تا پایان تخفیف">
           <div class="promo-cell"><div class="promo-tile"><b class="promo-digit" data-unit="d">۰۰</b></div><span>روز</span></div>
@@ -2896,9 +2897,9 @@
   // and the banner disappears by itself — no manual cleanup needed.
   var PROMO = {
     percent: 10,
-    start: '2026-11-08T00:00:00+03:30',   // شروع از اول ۱۷ آبان ۱۴۰۵ (ساعت ۰۰:۰۰)
-    end:   '2026-11-13T23:59:59+03:30',   // پایان روز ۲۲ آبان ۱۴۰۵
-    label: 'تا پایان روز ۲۲ آبان'        // متن برچسب بنر (با تاریخ پایان هماهنگ نگهش دار)
+    start: '2026-12-05T00:00:00+03:30',   // شنبه ۱۴ آذر ۱۴۰۵ (ساعت ۰۰:۰۰)
+    end:   '2026-12-12T00:00:00+03:30',   // پایان روز جمعه ۲۰ آذر ۱۴۰۵ (ساعت ۲۴:۰۰)
+    label: 'تخفیف ویژه‌ی این هفته · تا پایان ۲۰ آذر'        // متن برچسب بنر (با تاریخ پایان هماهنگ نگهش دار)
   };
   PROMO.startMs = Date.parse(PROMO.start);
   PROMO.endMs = Date.parse(PROMO.end);
@@ -2907,7 +2908,7 @@
     return n >= PROMO.startMs && n < PROMO.endMs;
   }
   // Renewal (volume plans) is cheaper by this much: 10,000 while the promo runs, 30,000 the rest of the time.
-  var RENEWAL_DISCOUNT = promoActive() ? 10000 : 30000;
+  var RENEWAL_DISCOUNT = 0;
   function discounted(price){
     return Math.round(price * (100 - PROMO.percent) / 100 / 1000) * 1000;
   }
@@ -3488,6 +3489,7 @@
           var gb = parseInt(en(g.textContent), 10);
           var price = parseInt((hikeOn() && pr.dataset.new) ? pr.dataset.new : pr.dataset.value, 10);
           if(!gb || !price) return;
+          if(promoActive()) price = discounted(price);
           if(gbs.indexOf(gb) < 0) gbs.push(gb);
           (map[gb] = map[gb] || {})[ti] = { price:price, row:row };
         });
@@ -4006,7 +4008,7 @@
     }
   ];
   // posts with `hideAfter` disappear by themselves after that moment
-  NEWS_POSTS = NEWS_POSTS.filter(function(p){ return !p.hideAfter || Date.now() < Date.parse(p.hideAfter); });
+  NEWS_POSTS = NEWS_POSTS.filter(function(p){ return (!p.hideAfter || Date.now() < Date.parse(p.hideAfter)) && (!p.showFrom || Date.now() >= Date.parse(p.showFrom)); });
   var MAX = 6;
   var TYPES = { important:['اطلاعیه مهم','alert'], offer:['تخفیف ویژه','percent'], update:['به‌روزرسانی','bolt'], info:['خبر','info'] };
   var sec=document.getElementById('newsSection'), track=document.getElementById('newsList'), dots=document.getElementById('newsDots');
