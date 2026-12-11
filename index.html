@@ -1147,7 +1147,6 @@
      A dark, glossy "sale" card on both themes: mesh glow, dot grid, a huge gradient 10%,
      a flip-clock style countdown and a slow shine sweeping across. Rose accent, amber in the last 24h. */
   .promo[hidden]{ display:none; }
-  .renewal-toggle{ display:none !important; }   /* renewal toggle removed: renewal costs the same as a new purchase */
   .promo{
     --accent: #ff4d7d; --accent-2: #ff9a62; --accent-soft: rgba(255,77,125,.18);
     position: relative; overflow: hidden; isolation:isolate; display:flex; align-items:center; gap: 28px;
@@ -2912,7 +2911,7 @@
     return n >= PROMO.startMs && n < PROMO.endMs;
   }
   // Renewal (volume plans) is cheaper by this much: 10,000 while the promo runs, 30,000 the rest of the time.
-  var RENEWAL_DISCOUNT = 0;
+  var RENEWAL_DISCOUNT = promoActive() ? 10000 : 30000;
   function discounted(price){
     return Math.round(price * (100 - PROMO.percent) / 100 / 1000) * 1000;
   }
