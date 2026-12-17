@@ -2981,7 +2981,14 @@
     return n >= PROMO.startMs && n < PROMO.endMs;
   }
   // Renewal (volume plans) is cheaper by this much: 10,000 while the promo runs, 30,000 the rest of the time.
+  var RENEWAL_BY_TONE = { blue:30000, green:40000, orange:50000 };      // 1 / 2 / 3 months
   var RENEWAL_DISCOUNT = promoActive() ? 10000 : 30000;
+  function renewalDiscountFor(el){
+    if(promoActive()) return RENEWAL_DISCOUNT;
+    var tier = el && el.closest ? el.closest('.tier') : null;
+    var tone = tier ? tier.dataset.tone : 'blue';
+    return RENEWAL_BY_TONE[tone] || 0;
+  }
   function discounted(price){
     return Math.round(price * (100 - PROMO.percent) / 100 / 1000) * 1000;
   }
@@ -3020,7 +3027,7 @@
       var base = parseInt((hikeOn() && el.dataset.new) ? el.dataset.new : el.dataset.value, 10);
       if(!base && base !== 0) return;
       var isUnlimited = !!el.closest('.unlimited-row');
-      var full = (renewalMode && !isUnlimited) ? Math.max(0, base - RENEWAL_DISCOUNT) : base;
+      var full = (renewalMode && !isUnlimited) ? Math.max(0, base - renewalDiscountFor(el)) : base;
       var target = onSale ? discounted(full) : full;
       var renewed = renewalMode && !isUnlimited;
       setOldPrice(el, renewed ? base : (onSale ? full : null), renewed);
@@ -3047,7 +3054,7 @@
     var base = parseInt((hikeOn() && el.dataset.new) ? el.dataset.new : el.dataset.value, 10);
     if(!base && base !== 0) return null;
     var isUnlimited = !!el.closest('.unlimited-row');
-    var full = (renewalMode && !isUnlimited) ? Math.max(0, base - RENEWAL_DISCOUNT) : base;
+    var full = (renewalMode && !isUnlimited) ? Math.max(0, base - renewalDiscountFor(el)) : base;
     var onSale = promoActive();
     return { full:full, base:base, renewed:!!(renewalMode && !isUnlimited), target:onSale ? discounted(full) : full, onSale:onSale };
   }
@@ -3256,6 +3263,7 @@
       setTimeout(function(){ next.classList.remove('tier--enter'); }, 1900);
       if(renewalToggleEl){ renewalToggleEl.style.display = (tone === 'purple') ? 'none' : ''; }
       countUpPrices(next, true);
+      if(window.updateRenewalBadge) window.updateRenewalBadge(tone);
     }
 
     if(document.startViewTransition && !reduceMotion){
@@ -3276,7 +3284,7 @@
         requestAnimationFrame(function(){
           next.classList.add('tier--visible');
         });
-        countUpPrices(next);
+        countUpPrices(next); if(window.updateRenewalBadge) window.updateRenewalBadge(tone);
         finishSwitch();
       }, 260);
     }
@@ -3539,10 +3547,11 @@
     var t = document.querySelector('.renewal-toggle-text');
     if(t) t.textContent = 'تمدید می‌کنید؟';
     var bd = document.getElementById('rtBadge'); if(bd){ bd.hidden = !has; bd.textContent = amount + ' تومان کمتر'; }
+    window.updateRenewalBadge = function(tone){ var b = document.getElementById('rtBadge'); if(!b) return; var v = promoActive() ? RENEWAL_DISCOUNT : (RENEWAL_BY_TONE[tone] || 0); b.hidden = !v; b.textContent = formatFa(v) + ' تومان کمتر'; };
     var d = document.getElementById('renewalNoteDesc');
-    if(d) d.textContent = has ? 'با ' + amount + ' تومان تخفیف نسبت به قیمت خرید انجام می‌شود.' : 'قیمت تمدید با خرید جدید یکسانه.';
+    if(d) d.textContent = has ? (promoActive() ? 'با ' + amount + ' تومان تخفیف نسبت به قیمت خرید انجام می‌شود.' : 'تمدید یک‌ماهه ۳۰ هزار، دوماهه ۴۰ هزار و سه‌ماهه ۵۰ هزار تومان ارزون‌تر از خرید جدیده.') : 'قیمت تمدید با خرید جدید یکسانه.';
     var f = document.getElementById('renewalFaqNote');
-    if(f) f.textContent = has ? ' — تمدید سرویس‌های حجمی هم ' + amount + ' تومان تخفیف داره.' : '.';
+    if(f) f.textContent = has ? (promoActive() ? ' — تمدید سرویس‌های حجمی هم ' + amount + ' تومان تخفیف داره.' : ' — تمدید سرویس‌های حجمی هم تخفیف داره (یک‌ماهه ۳۰، دوماهه ۴۰ و سه‌ماهه ۵۰ هزار تومان).') : '.';
   })();
 
   // ---------- promo banner + live countdown ----------
