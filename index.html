@@ -4703,6 +4703,14 @@
   // Manual list, newest first. type: 'important' | 'offer' | 'update' | 'info'.
   //   { type, hue, isNew, tag, icon, title, summary, points:[{icon,title,text}], note, photo, url }
   var NEWS_POSTS = [
+    { type:'offer', hue:'teal', isNew:true, tag:'طرح ویژه', icon:'gift',
+      title:'دوستانت رو دعوت کن، ۱۵۰ گیگ هدیه بگیر',
+      summary:'کافیه ۳ نفر از دوستانت رو به WaliVPN معرفی کنی و هر سه نفر خریدشون رو انجام بدن.',
+      points:[{icon:'gift',title:'۱۵۰ گیگابایت هدیه',text:'وی‌پی‌ان یک‌ماهه به ارزش ۸۴۰ هزار تومان، کاملاً رایگان.'},
+              {icon:'info',title:'کد معرف شما',text:'آیدی تلگرام شما کد معرف اختصاصی شماست؛ دوستانت هنگام خرید اعلامش کنن.'},
+              {icon:'bolt',title:'هر ۳ خرید موفق',text:'۱۵۰ گیگابایت هدیه می‌گیری.'}],
+      note:'دوستانت رو دعوت کن و از هدیه‌ات لذت ببر! 💙 @WaliAdmin',
+      url:'https://t.me/WaliAdmin', cta:'پیام به ادمین' },
     { hideAfter:'2026-12-15T00:00:00+03:30', type:'important', hue:'rose', isNew:true, tag:'اختلال گسترده', icon:'alert',
       title:'اختلال گسترده در سرویس‌های شرکت متا',
       summary:'گزارش‌های کاربران از نقاط مختلف جهان حاکی از بروز اختلال در دسترسی به پلتفرم‌های زیرمجموعه‌ی شرکت متاست: اینستاگرام، واتساپ و فیسبوک.',
@@ -4776,6 +4784,7 @@
     percent:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/>',
     bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
     server:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5v.01M7 16.5v.01"/>',
+    gift:'<path d="M4 11v10h16V11M3 7h18v4H3zM12 7v14M12 7S10.5 3 8 3.5 7 7 12 7Zm0 0s1.5-4 4-3.5S17 7 12 7Z"/>',
     arrow:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
     close:'<path d="M6 6l12 12M18 6 6 18"/>'
   };
@@ -4841,7 +4850,7 @@
     }
     if(p.note){ var n=mk('div','news-note'); n.appendChild(svg('info')); n.appendChild(mk('p',null,p.note)); sheet.appendChild(n); }
     if(p.photo && /^https:\/\//.test(p.photo)){ var im=mk('img','news-photo'); im.loading='lazy'; im.alt=''; im.referrerPolicy='no-referrer'; im.src=p.photo; sheet.appendChild(im); }
-    if(/^https:\/\/t\.me\//.test(p.url||'')){ var a=mk('a','news-cta'); a.href=p.url; a.target='_blank'; a.rel='noopener'; a.appendChild(mk('span',null,'ادامه در کانال')); a.appendChild(svg('arrow')); sheet.appendChild(a); }
+    if(/^https:\/\/t\.me\//.test(p.url||'')){ var a=mk('a','news-cta'); a.href=p.url; a.target='_blank'; a.rel='noopener'; a.appendChild(mk('span',null,p.cta||'ادامه در کانال')); a.appendChild(svg('arrow')); sheet.appendChild(a); }
     sheet.scrollTop=0; modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
     setTimeout(function(){ try{ x.focus({preventScroll:true}); }catch(e){} },300);
   }
