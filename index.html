@@ -5307,36 +5307,39 @@
 })();
 </script>
 <!-- snow: برای خاموش کردن برف، کل این بلوک را پاک کنید -->
-<canvas id="snow" aria-hidden="true" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2147483000"></canvas>
+<style>
+/* فقط transform انیمیت می‌شود تا موقع اسکرول هم روان بماند */
+#snow{position:fixed;top:0;left:0;width:100%;height:100vh;overflow:hidden;pointer-events:none;z-index:2147483000;contain:strict}
+#snow i{position:absolute;top:0;will-change:transform;animation:snow-fall linear infinite}
+#snow b{display:block;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(70,80,100,.55);animation:snow-sway ease-in-out infinite alternate}
+#snow.night b{box-shadow:none;opacity:.55}
+@keyframes snow-fall{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(0,102vh,0)}}
+@keyframes snow-sway{from{transform:translate3d(-9px,0,0)}to{transform:translate3d(9px,0,0)}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
+</style>
+<div id="snow" aria-hidden="true"></div>
 <script>
 (function(){
-  var c=document.getElementById('snow'), x=c.getContext('2d'), W=0, H=0, F=[], last=0, col='#fff', night=true, t0=-1e9;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ c.remove(); return; }
-  function flake(top){ var r=Math.random()*1.4+.8; return {x:Math.random()*W, y:top?-10:Math.random()*H, r:r, v:18+r*12, p:Math.random()*6.28}; }
-  function size(){
-    if(innerWidth===W && Math.abs(innerHeight-H)<150) return;   // نوار آدرس موبایل باعث ساخت دوباره نشود
-    W=innerWidth; H=innerHeight; c.width=W; c.height=H; F=[];
-    for(var i=0;i<28;i++) F.push(flake());
+  var box=document.getElementById('snow');
+  for(var n=0;n<30;n++){
+    var i=document.createElement('i'), b=document.createElement('b');
+    var size=2+Math.random()*3, dur=(22+Math.random()*18)*(5/(size+2));
+    i.style.left=(n+Math.random())/30*100+'%';
+    i.style.animationDuration=dur.toFixed(1)+'s';
+    i.style.animationDelay=(-Math.random()*dur).toFixed(1)+'s';
+    b.style.width=b.style.height=size.toFixed(1)+'px';
+    b.style.animationDuration=(2.5+Math.random()*3).toFixed(1)+'s';
+    i.appendChild(b); box.appendChild(i);
   }
-  function dark(){
+  function theme(){
     var m=getComputedStyle(document.body).color.match(/[\d.]+/g);
-    return m && (+m[0]+ +m[1]+ +m[2])>382;
+    box.classList.toggle('night', !!m && (+m[0]+ +m[1]+ +m[2])>382);
   }
-  function draw(t){
-    requestAnimationFrame(draw);
-    if(t-last<32) return;                  // حدود ۳۰ فریم در ثانیه
-    var dt=Math.min((t-last)/1000,.05); last=t;
-    if(t-t0>1000){ night=dark(); col='#fff'; t0=t; }
-    x.clearRect(0,0,W,H); x.fillStyle=col; x.globalAlpha=night?.55:1;
-    x.shadowColor=night?'transparent':'rgba(70,80,100,.55)'; x.shadowBlur=night?0:4; x.beginPath();
-    for(var i=0;i<F.length;i++){
-      var f=F[i]; f.y+=f.v*dt; f.p+=dt; f.x+=Math.sin(f.p)*12*dt;
-      if(f.y>H+5) f=F[i]=flake(true);
-      var r=night?f.r:f.r*1.35; x.moveTo(f.x+r,f.y); x.arc(f.x,f.y,r,0,6.283);
-    }
-    x.fill();
-  }
-  addEventListener('resize',size); size(); requestAnimationFrame(draw);
+  function later(){ setTimeout(theme,50); setTimeout(theme,700); }
+  new MutationObserver(later).observe(document.documentElement,{attributes:true});
+  new MutationObserver(later).observe(document.body,{attributes:true});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',later);
+  theme(); later();
 })();
 </script>
 </body>
