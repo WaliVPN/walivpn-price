@@ -5315,8 +5315,8 @@
 /* فقط transform انیمیت می‌شود تا موقع اسکرول هم روان بماند */
 #snow{position:fixed;top:0;left:0;width:100%;height:100vh;overflow:hidden;pointer-events:none;z-index:2147483000;contain:strict}
 #snow i{position:absolute;top:0;will-change:transform;animation:snow-fall linear infinite}
-#snow b{display:block;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(70,80,100,.55);animation:snow-sway ease-in-out infinite alternate}
-#snow.night b{box-shadow:none;opacity:.55}
+#snow b{display:block;border-radius:50%;background:#b4c2d8;animation:snow-sway ease-in-out infinite alternate}
+#snow.night b{background:#fff;opacity:.55}
 @keyframes snow-fall{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(0,102vh,0)}}
 @keyframes snow-sway{from{transform:translate3d(-9px,0,0)}to{transform:translate3d(9px,0,0)}}
 @media (prefers-reduced-motion:reduce){#snow{display:none}}
@@ -5325,10 +5325,10 @@
 <script>
 (function(){
   var box=document.getElementById('snow');
-  for(var n=0;n<30;n++){
+  for(var n=0;n<18;n++){
     var i=document.createElement('i'), b=document.createElement('b');
-    var size=2+Math.random()*3, dur=(22+Math.random()*18)*(5/(size+2));
-    i.style.left=(n+Math.random())/30*100+'%';
+    var size=3+Math.random()*4, dur=(22+Math.random()*18)*(5/(size+2));
+    i.style.left=(n+Math.random())/18*100+'%';
     i.style.animationDuration=dur.toFixed(1)+'s';
     i.style.animationDelay=(-Math.random()*dur).toFixed(1)+'s';
     b.style.width=b.style.height=size.toFixed(1)+'px';
@@ -5344,6 +5344,26 @@
   new MutationObserver(later).observe(document.body,{attributes:true});
   matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',later);
   theme(); later();
+})();
+</script>
+<!-- بهینه‌سازی روانی -->
+<style>
+.is-off, .is-off *, .is-off::before, .is-off::after, .is-off *::before, .is-off *::after{animation-play-state:paused!important}
+@media (hover:none){
+  .orb{animation:none!important;will-change:auto}
+  .orbit .glow{animation:none!important}
+}
+</style>
+<script>
+// انیمیشن بخش‌هایی که بیرون از صفحه‌اند متوقف می‌شود
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  var io=new IntersectionObserver(function(list){
+    list.forEach(function(e){ e.target.classList.toggle('is-off', !e.isIntersecting); });
+  },{rootMargin:'150px 0px'});
+  document.querySelectorAll('header,section,.orbit,.promo,.news-stack').forEach(function(el){
+    if(!el.closest('[role="dialog"]')) io.observe(el);
+  });
 })();
 </script>
 </body>
